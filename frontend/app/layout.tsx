@@ -64,11 +64,13 @@ export default function RootLayout({
             </AuthGuard>
           </div>
         </ToastProvider>
-        <Script
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon='{"token": "700b11106fa44fa299e0fc678b5d6c31"}'
-        />
+        {process.env.NODE_ENV === "production" && (
+          <Script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon='{"token": "700b11106fa44fa299e0fc678b5d6c31"}'
+          />
+        )}
       </body>
     </html>
   );
