@@ -15,6 +15,8 @@ export interface User {
   /** The account's own address; null on accounts made before sign-up asked for one. */
   email: string | null;
   emailVerified: boolean;
+  /** A new address waiting for its code. `email` stays the account's until then. */
+  pendingEmail?: string | null;
   /** Missing on an account that proved itself with AtCoder alone. */
   codeforcesHandle: string;
   rating: number;

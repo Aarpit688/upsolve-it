@@ -76,3 +76,40 @@ it("shows what the server said when the address is refused", async () => {
   );
   expect(setUser).not.toHaveBeenCalled();
 });
+
+it("changes a confirmed address with the password, and keeps the old one until the code", async () => {
+  current = { username: "Petr", email: "old@example.com", emailVerified: true };
+  post.mockResolvedValueOnce({
+    user: { ...current, pendingEmail: "new@example.com" },
+  });
+  const { rerender } = render(<AccountEmail />);
+  fireEvent.click(screen.getByRole("button", { name: "Change" }));
+  fireEvent.change(screen.getByLabelText("New email"), {
+    target: { value: " new@example.com " },
+  });
+  fireEvent.change(screen.getByLabelText("Current password"), {
+    target: { value: "Right-pass-1!" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send me a code" }));
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith("/api/auth/email/change", {
+      email: "new@example.com",
+      password: "Right-pass-1!",
+    }),
+  );
+  await waitFor(() => expect(setUser).toHaveBeenCalled());
+
+  rerender(<AccountEmail />);
+  expect(screen.getByText("new@example.com")).toBeInTheDocument();
+  expect(screen.getByText("old@example.com")).toBeInTheDocument();
+
+  post.mockResolvedValueOnce({
+    user: { ...current, pendingEmail: null },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "keep my current email" }),
+  );
+  await waitFor(() =>
+    expect(post).toHaveBeenLastCalledWith("/api/auth/email/change/cancel"),
+  );
+});

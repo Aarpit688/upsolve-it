@@ -264,6 +264,42 @@ const CODE_EMAILS: Record<
   },
 };
 
+/**
+ * Told to the OLD address after an account's email changed, so a change
+ * somebody else made does not go unseen.
+ */
+export function renderEmailChangedNotice(name: string, appUrl: string) {
+  const site = siteOf(appUrl);
+  const reset = site ? `${site}/reset-password` : '';
+  const lead =
+    'the email of your Upsolve It account was changed. This address no longer logs it in, resets its password or gets its reminders.';
+  const about = `The account ${name} used this address until now. This is the only email about the change.`;
+  const ignore =
+    'If you made this change, there is nothing to do. If you did not, reset your password now, or write to us through the contact page.';
+  return {
+    subject: 'The email of your Upsolve It account was changed',
+    text: [
+      `Hi ${name},`,
+      '',
+      `${lead[0].toUpperCase()}${lead.slice(1)}`,
+      ...(reset ? ['', `Reset your password: ${reset}`] : []),
+      '',
+      `What this email is for: ${about}`,
+      ignore,
+    ].join('\n'),
+    html: layout({
+      site: appUrl,
+      preview: 'This address is no longer the email of your account.',
+      eyebrow: 'Account email',
+      title: 'Your email was changed.',
+      body: `${paragraph(`Hi ${strong(escapeHtml(name))}, ${lead}`)}
+${reset ? button('Reset your password', reset) : ''}`,
+      about: `The account ${strong(escapeHtml(name))} used this address until now. This is the only email about the change.`,
+      footer: ignore,
+    }),
+  };
+}
+
 /** The six digits, one to a tile, as the site draws a countdown. */
 const codeTiles = (code: string) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px"><tr>${[

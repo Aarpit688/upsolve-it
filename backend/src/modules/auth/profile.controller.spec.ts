@@ -184,6 +184,7 @@ describe('PATCH /users/me/profile', () => {
         username: 'Open_User',
         email: null,
         emailVerified: false,
+        pendingEmail: null,
         atcoderVerified: false,
         codeforcesHandle: 'Open_User',
         rating: 1342,

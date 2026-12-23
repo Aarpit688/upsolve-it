@@ -6,6 +6,12 @@ export class EmailDto {
   email!: string;
 }
 
+export class ChangeEmailDto extends EmailDto {
+  @IsString()
+  @MaxLength(128)
+  password!: string;
+}
+
 export class EmailCodeDto {
   @Matches(/^\d{6}$/, { message: 'The code is the 6 digits from the email.' })
   code!: string;
