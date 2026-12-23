@@ -8,7 +8,7 @@
 
 **Make your next solve count. Competitive programming practice, with a plan.**
 
-Timed problem sets built around your rating, an upsolve queue that keeps every problem you miss, weekly email reminders, and progress analytics, built for competitive programmers who want every attempt to pay off. Works with Codeforces today, and built so other platforms can follow.
+Timed problem sets built around your rating, an upsolve queue that keeps every problem you miss, weekly email reminders, and progress analytics, built for competitive programmers who want every attempt to pay off. Works with Codeforces and AtCoder.
 
 [![Live App](https://img.shields.io/badge/Live-upsolve--it.hnuicpc.tech-c8f52a?style=flat-square&labelColor=0b0c0a)](https://upsolve-it.hnuicpc.tech)
 [![CI/CD](https://github.com/Mohamediibra7im/upsolve-it/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohamediibra7im/upsolve-it/actions/workflows/ci.yml)
@@ -32,7 +32,7 @@ Most rating growth in competitive programming happens **after** the contest time
 2. **Never lose an unsolved problem**: automatically collect unsolved training problems and failed attempts from recent contests.
 3. **Keep showing up**: sync solved status straight from your judge, get weekly email nudges for lingering problems, and track streaks and consistency over time.
 
-> **Platforms:** Upsolve It works with **Codeforces** today: your handle, your rating, the problems, and the verdicts all come from there. More platforms are planned.
+> **Platforms:** Upsolve It works with **Codeforces** and **AtCoder**. Connect one or both. Training sets, the upsolve queue, the daily problem and the contest calendar use both. Topics are Codeforces tags, so a set drawn by topic is Codeforces only.
 
 ---
 
@@ -48,18 +48,25 @@ Most rating growth in competitive programming happens **after** the contest time
 | **Contest** | 4 problems | 120 min | Contest simulation (`rating - 200` to `rating + 200`) with ratings and details hidden |
 | **Endurance** | 6–8 problems | 180–240 min | Extended sets around your current rating to build stamina |
 
-Pick a mode on the training page and its lane opens with everything it needs. Sessions support tag filtering, per-problem timers, live Codeforces submission polling, and post-session reviews.
+Pick a mode on the training page and its lane opens with everything it needs. Sessions support tag filtering, per-problem timers, verdicts read from the judge, a 15-minute break budget, and post-session reviews. With an AtCoder username saved, AtCoder problems are mixed into a set, with ratings estimated on the Codeforces scale.
 
-### Automated Upsolve Queue & Codeforces Sync
+### Automated Upsolve Queue & Judge Sync
 - **Grouped by round**: The queue is organised by the session or contest each problem was missed in. Every round shows its problem set, what you solved, and what is still open, so you can finish what each round started.
-- **Contest import**: Pulls problems you attempted and did not solve in recent Codeforces contests (90-day window across live, virtual, and out-of-competition participations, excluding gym contests).
-- **One-click status refresh**: Checks your Codeforces submissions and marks tracked problems solved automatically once an `OK` verdict appears.
+- **Contest import**: Pulls problems you attempted and did not solve in recent Codeforces contests (90-day window across live, virtual, and out-of-competition participations, excluding gym contests), and in AtCoder contests over the same 90 days when your AtCoder username is saved.
+- **One-click status refresh**: Checks your submissions on the judge and marks tracked problems solved automatically once an accepted verdict appears.
+- **Solve it again**: A solved problem comes back 7 days later, and once more 30 days after that re-solve, so the idea stays with you.
 - **Persistent dismissals**: Removing a problem records it as dismissed so future syncs will not re-import it.
 
 ### Weekly Upsolve Email Reminders
 - Opt-in verified email reminders, switched on from the upsolve page.
-- An in-process hourly scheduler refreshes Codeforces submissions before emailing (so solved problems are never nagged about) and sends at most one digest per week.
+- An in-process hourly scheduler refreshes your submissions before emailing (so solved problems are never nagged about) and sends at most one digest per week.
 - Confirmation and one-click unsubscribe links use signed JWT tokens handled at `/email`.
+
+### Solve Workspace, Daily Problem, Rooms & Contests
+- **Solve workspace**: Read the statement, write code, and run it on the samples without leaving the site. Languages: C++ 20, C++ 17, Python, Java, Go and TypeScript. Code runs in an outside sandbox service, never on the API. Submitting still happens on the judge. `/try` shows it with no account.
+- **Daily problem and streak**: One Codeforces and one AtCoder problem a day, the same for everyone. Solve either one that UTC day to keep your streak.
+- **Rooms**: Up to 8 people train on the same set with one shared clock and live standings.
+- **Problem catalogue and contest calendar**: Public pages that list Codeforces and AtCoder problems (`/problems`, `/topics`) and every upcoming round (`/contests`).
 
 ### Profiles
 - **Your profile**: Display name, bio, links (GitHub, LinkedIn, website and more), and a generated avatar picked from [glyph-avatar](https://github.com/nilbuild/glyph-avatar) or your Codeforces photo. Account, email, privacy, and session controls live on a separate **Settings** page.
@@ -71,7 +78,8 @@ Pick a mode on the training page and its lane opens with everything it needs. Se
 
 ### Security & Administration
 - **Cookie-based JWT Auth**: HttpOnly access (`15m`) and rotating refresh (`7d`) cookies. Tokens are never stored in `localStorage`.
-- **Codeforces Ownership Verification**: Expiring verification codes placed in your Codeforces profile's *First name* field verify handle ownership and power password recovery.
+- **Accounts**: An account has its own username and email, confirmed by a 6-digit emailed code. Password reset uses an emailed code too.
+- **Handle Ownership Verification**: An expiring code placed in the *First name* field of your Codeforces profile, or the *Affiliation* field of your AtCoder profile, proves a handle is yours. The Codeforces proof also resets the password of an account with no confirmed email.
 - **Hardened HTTP Layer**: Helmet CSP, exact-origin CORS allowlist (no wildcard preview origins), global DTO whitelist validation, Zod startup env validation, and per-endpoint rate limiting (`X-RateLimit-*` & `Retry-After` headers).
 - **Admin Console (`/admin`)**: User directory, role management, account lock/unlock, single & batch Codeforces profile sync, user stats inspection, and structured audit logs.
 - **Announcements**: Admins write an announcement with an optional start and end time and a call to action; every live one takes its turn in a bar under the menu, for visitors, members, or both, and its title opens the whole message. Each change is audit-logged.
@@ -82,9 +90,9 @@ Pick a mode on the training page and its lane opens with everything it needs. Se
 
 | Area | Routes |
 | --- | --- |
-| **Public** | `/` landing, `/modes`, `/ladder`, `/how-it-works`, `/faq`, `/about`, `/contact`, `/u/<handle>`, `/privacy`, `/terms` |
+| **Public** | `/` landing, `/modes`, `/ladder`, `/how-it-works`, `/faq`, `/about`, `/contact`, `/problems`, `/topics`, `/contests`, `/try`, `/u/<handle>`, `/privacy`, `/terms` |
 | **Account** | `/login`, `/signup`, `/reset-password`, `/email` (reminder links) |
-| **App** | `/dashboard`, `/training`, `/training/reviews`, `/upsolve`, `/statistics`, `/friends`, `/profile`, `/settings` |
+| **App** | `/dashboard`, `/training`, `/training/reviews`, `/upsolve`, `/daily`, `/room/<code>`, `/statistics`, `/friends`, `/profile`, `/settings` |
 | **Admin** | `/admin/dashboard`, `/admin/users`, `/admin/announcements`, `/admin/logs` |
 
 Every public page has its own metadata and a generated share image (`opengraph-image.tsx`, one shared template in `frontend/lib/og.tsx`).
@@ -106,6 +114,8 @@ flowchart LR
   App -->|"/api/* proxy\nFly IPv6 Private Network"| Api["api · NestJS 11\n(Private · :3000)"]
   Api --> Mongo["MongoDB"]
   Api --> CF["Codeforces API"]
+  Api --> AC["AtCoder"]
+  Api -->|"Code runs"| Runner["onlinecompiler.io sandbox"]
   Api -->|"Weekly reminders"| SMTP["Gmail SMTP"]
 ```
 
@@ -128,9 +138,9 @@ In production, the browser only talks to one origin. Next.js rewrites `/api/*` t
 upsolve-it/
 ├── frontend/
 │   ├── app/
-│   │   ├── (marketing)/     # Landing, /modes, /ladder, /how-it-works, /faq, /about, /contact, /u/[handle], /email, /privacy, /terms
+│   │   ├── (marketing)/     # Landing, /modes, /ladder, /how-it-works, /faq, /about, /contact, /problems, /topics, /contests, /try, /u/[handle], /email, /privacy, /terms
 │   │   ├── (auth)/          # /login, /signup, /reset-password
-│   │   ├── (main)/          # /dashboard, /training, /upsolve, /statistics, /friends, /profile, /settings
+│   │   ├── (main)/          # /dashboard, /training, /upsolve, /daily, /room/[code], /statistics, /friends, /profile, /settings
 │   │   ├── admin/           # /admin/dashboard, /admin/users, /admin/announcements, /admin/logs
 │   │   └── api/             # /api/profile-image avatar validation proxy
 │   ├── components/          # Feature modules, shared widgets, layout shell, UI primitives
@@ -143,10 +153,17 @@ upsolve-it/
 │       ├── config/          # Zod environment validation
 │       ├── common/          # Auth/rate-limit guards, Helmet/CORS setup, filters, CF API client
 │       └── modules/
-│           ├── auth/            # JWT cookies, CF profile verification, password reset, profile editing
+│           ├── auth/            # JWT cookies, sign-up with emailed code, handle verification, password reset, profile editing
 │           ├── trainings/       # Training sessions, reviews, streaks & weakness endpoints
 │           ├── training-levels/ # 110 seeded canonical rating levels
-│           ├── upsolve/         # Queue CRUD, CF contest import & solved-status sync
+│           ├── upsolve/         # Queue CRUD, contest import, solved-status sync & re-solve schedule
+│           ├── daily/           # One problem of the day per judge & the daily streak
+│           ├── rooms/           # Training on one set with other people
+│           ├── presence/        # WebSocket: who is online
+│           ├── problems/        # Public catalogue, topics & problem statements
+│           ├── runner/          # Runs code on samples in an outside sandbox
+│           ├── atcoder/         # AtCoder problems & the caller's submissions
+│           ├── contests/        # Upcoming Codeforces & AtCoder rounds
 │           ├── reminders/       # Weekly digest scheduler & signed email links
 │           ├── user-stats/      # Streaks, active days & 7-day consistency
 │           ├── friends/         # Friend requests & friend stats
@@ -259,6 +276,7 @@ cd frontend && npm ci && npm run dev
 | `SWAGGER_USER` / `SWAGGER_PASSWORD` | No | - | Optional HTTP Basic Auth credentials protecting `/docs` and `/docs-json` |
 | `CODEFORCES_API_BASE` | No | `https://codeforces.com/api` | Codeforces API base URL |
 | `CODEFORCES_API_KEY` / `CODEFORCES_API_SECRET` | No | - | Optional Codeforces API credentials |
+| `ONLINECOMPILER_API_KEY` | Production only | - | Key for the sandbox that runs code in the solve workspace ([onlinecompiler.io](https://onlinecompiler.io)). Without it, development uses the service's small public allowance, and in production every run answers `503` |
 | `LOG_LEVEL` | No | `info` | Pino log level (`fatal`, `error`, `warn`, `info`, `debug`, `trace`) |
 
 </details>
@@ -281,11 +299,18 @@ All API endpoints are served under `/api`, and interactive OpenAPI documentation
 
 | Prefix | Responsibilities |
 | --- | --- |
-| `/api/auth` | Registration, login, refresh token rotation, logout, Codeforces profile sync & verification, password reset |
+| `/api/auth` | Registration, email confirmation, login, refresh token rotation, logout, connecting & verifying Codeforces and AtCoder handles, profile sync, password reset |
 | `/api/trainings` | Historical training CRUD |
 | `/api/training-sessions` | Active session creation, problem timers, live Codeforces sync, session completion & reviews |
 | `/api/levels` | 110 seeded canonical training levels |
-| `/api/upsolve` | Upsolve list CRUD, dismissal tracking & Codeforces contest/status sync (`POST /api/upsolve/sync`) |
+| `/api/upsolve` | Upsolve list CRUD, dismissal tracking, Codeforces & AtCoder contest/status sync (`POST /api/upsolve/sync`) and the re-solve schedule |
+| `/api/daily` | One problem of the day per judge and the streak kept by solving one each day |
+| `/api/rooms` | Rooms: create, join, start, report progress, vote to end, leave |
+| `/api/presence` | WebSocket: who is online, pushed to that account's friends and to admins |
+| `/api/problems` | Public problem catalogue and topic list, and a problem's statement and samples |
+| `/api/run` | Runs a user's code on sample inputs in an outside sandbox (`/api/run/try` is the public version) |
+| `/api/atcoder` | AtCoder problems for training sets and the caller's own AtCoder submissions |
+| `/api/contests` | Upcoming Codeforces and AtCoder rounds (public) |
 | `/api/reminders` | Weekly email subscription status, opt-in/out & signed link redemption (`POST /api/reminders/redeem`) |
 | `/api/users/me/*` | Streaks & consistency (`/streaks`), weak-topic analysis (`/weaknesses`) and profile editing (`PATCH /profile`) |
 | `/api/public-profile` | Public profile by handle (opt-in, verified handles only) and your own visibility setting |
