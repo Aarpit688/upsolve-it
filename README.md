@@ -213,7 +213,7 @@ cd upsolve-it
 Create `backend/.env` from [`backend/.env.example`](backend/.env.example).
 
 > [!TIP]
-> Both Next.js and `backend/.env.example` default to port `3000`. Run the backend on `PORT=5000` locally so the two dev servers do not collide, and use secrets of **at least 32 characters** for `JWT_SECRET` and `JWT_REFRESH_SECRET` (validated at startup by Zod).
+> Next.js runs on port `3000` and `backend/.env.example` sets `PORT=5000`, so the two dev servers do not collide. Keep it that way, and use secrets of **at least 32 characters** for `JWT_SECRET` and `JWT_REFRESH_SECRET` (validated at startup by Zod).
 
 ```env
 # backend/.env
