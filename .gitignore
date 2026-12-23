@@ -1,2 +1,4 @@
 poster/
 node_modules/
+# the production secrets on the server
+.env.api

@@ -7,7 +7,7 @@ Thanks for wanting to help. This page is everything you need to go from a fresh 
 - Look at the [open issues](https://github.com/Mohamediibra7im/upsolve-it/issues). `good first issue` is small and fully described. `help wanted` is bigger.
 - Comment on the issue before you start, so two people do not do the same work.
 - Have your own idea? Open an issue first and wait for a reply. A pull request nobody asked for may be closed.
-- Ask in an issue before touching any of these: sign-in and accounts, judge handle verification, email sending, deployment (`Dockerfile`, `fly.toml`, `.github/`).
+- Ask in an issue before touching any of these: sign-in and accounts, judge handle verification, email sending, deployment (`Dockerfile`, `compose.yaml`, `deploy/`, `.github/`).
 
 ## 2. Run the site on your machine
 

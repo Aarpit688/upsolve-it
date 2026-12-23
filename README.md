@@ -16,7 +16,7 @@ Timed problem sets built around your rating, an upsolve queue that keeps every p
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![NestJS 11](https://img.shields.io/badge/NestJS-11-E0234E?style=flat-square&logo=nestjs&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-47A248?style=flat-square&logo=mongodb&logoColor=white)
-![Fly.io](https://img.shields.io/badge/Deploy-Fly.io-7B3FE4?style=flat-square&logo=flydotio&logoColor=white)
+![Docker](https://img.shields.io/badge/Deploy-Docker_Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
 
 [Features](#features) · [Pages](#pages) · [Architecture](#architecture) · [Quick Start](#quick-start) · [Environment Variables](#environment-variables) · [API Overview](#api-overview) · [Deployment](#deployment--cicd) · [Contributing](#contributing)
 
@@ -105,13 +105,13 @@ The interface is one dark theme, "Track": a black ground, a single volt accent, 
 
 ## Architecture
 
-Both apps live in one repository and ship in a **single Docker image** deployed to one Fly.io app (`upsolve-it`) with two process groups:
+Both apps live in one repository and ship in a **single Docker image** that runs as two containers:
 
 ```mermaid
 flowchart LR
-  Browser["Browser (Single Origin)"] -->|HTTPS| App["app · Next.js 16\n(Public · :3000)"]
+  Browser["Browser (Single Origin)"] -->|HTTPS| App["web · Next.js 16\n(Public · :3000)"]
   App -->|"/api/profile-image\n(24h validated cache)"| CFAvatars["userpic.codeforces.org"]
-  App -->|"/api/* proxy\nFly IPv6 Private Network"| Api["api · NestJS 11\n(Private · :3000)"]
+  App -->|"/api/* proxy\nprivate Docker network"| Api["api · NestJS 11\n(Private · :3000)"]
   Api --> Mongo["MongoDB"]
   Api --> CF["Codeforces API"]
   Api --> AC["AtCoder"]
@@ -119,7 +119,7 @@ flowchart LR
   Api -->|"Weekly reminders"| SMTP["Gmail SMTP"]
 ```
 
-In production, the browser only talks to one origin. Next.js rewrites `/api/*` to the private `api` process (`API_INTERNAL_URL`), eliminating cross-origin browser requests while keeping the NestJS API off the public internet. Next.js's own `/api/profile-image` route takes precedence over the rewrite to validate and cache Codeforces avatars.
+In production, the browser only talks to one origin. Next.js rewrites `/api/*` to the private `api` container (`API_INTERNAL_URL`), eliminating cross-origin browser requests while keeping the NestJS API off the public internet. Next.js's own `/api/profile-image` route takes precedence over the rewrite to validate and cache Codeforces avatars.
 
 ### Monorepo Layout
 
@@ -128,7 +128,8 @@ In production, the browser only talks to one origin. Next.js rewrites `/api/*` t
 | [`frontend/`](frontend/) | Web application (App Router, standalone output) | Next.js 16, React 19, TypeScript 5, Tailwind CSS 3 |
 | [`backend/`](backend/) | REST API, Codeforces sync, & reminder scheduler | NestJS 11, TypeScript 5.9, MongoDB (Mongoose 9) |
 | [`Dockerfile`](Dockerfile) | Multi-stage `node:24-slim` image containing both services | Docker |
-| [`fly.toml`](fly.toml) | Dual-process (`app` + `api`) Fly.io deployment config | Fly.io |
+| [`compose.yaml`](compose.yaml) | Runs the image as `web` and `api` on the server | Docker Compose |
+| [`deploy/deploy.sh`](deploy/deploy.sh) | Updates the server to the newest `main` | Bash |
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Parallel frontend/backend CI checks + auto-deploy on `main` | GitHub Actions |
 
 <details>
@@ -173,7 +174,8 @@ upsolve-it/
 │           ├── audit-logs/      # Administrative & security event trail
 │           └── health/          # /api/health, /ready, /live probes
 ├── Dockerfile
-├── fly.toml
+├── compose.yaml
+├── deploy/deploy.sh
 └── .github/workflows/ci.yml
 ```
 
@@ -188,7 +190,7 @@ upsolve-it/
 | **Frontend** | Next.js 16 (App Router, Turbopack, standalone output), React 19, TypeScript 5, Tailwind CSS 3, Radix UI, SWR 2, Recharts 3, Lucide React, glyph-avatar |
 | **Backend** | NestJS 11, TypeScript 5.9, Mongoose 9, `@nestjs/jwt`, Zod 4, `class-validator`, `nestjs-pino`, Helmet, `rate-limiter-flexible`, Nodemailer 10, Swagger |
 | **Testing & Quality** | Jest 30, React Testing Library, Supertest, `mongodb-memory-server` (isolated replica set), ESLint 9, Prettier, `npm audit` |
-| **Infrastructure** | Docker (`node:24-slim`), Fly.io (`cdg` region), GitHub Actions, Cloudflare Web Analytics |
+| **Infrastructure** | Docker (`node:24-slim`), Docker Compose, nginx, GitHub Actions, Cloudflare Web Analytics |
 
 ---
 
@@ -353,16 +355,22 @@ All API endpoints are served under `/api`, and interactive OpenAPI documentation
 
 ## Deployment & CI/CD
 
-### Fly.io Single-Image Setup
+### One Image, Two Containers
 
-Configured in [`Dockerfile`](Dockerfile) and [`fly.toml`](fly.toml) for the `upsolve-it` Fly app (`cdg` primary region):
+The site runs on our own server with Docker Compose. [`Dockerfile`](Dockerfile) builds one image and [`compose.yaml`](compose.yaml) runs it twice:
 
-| Process Group | Command | Exposure | Health Check |
-| --- | --- | --- | --- |
-| `app` | `node frontend/server.js` | Public HTTPS (min 3 machines) | `GET /` every 30s |
-| `api` | `node backend/dist/main` | Private IPv6 network only (`api.process.upsolve-it.internal:3000`) | `GET /api/health/live` every 15s |
+| Container | Command | Exposure |
+| --- | --- | --- |
+| `web` | `node frontend/server.js` | `127.0.0.1:3010`, behind the server's nginx (HTTPS) |
+| `api` | `node backend/dist/main` | Private: only `web` can reach it |
 
-Because `api` has no public service, Fly keeps it running continuously, so the in-process weekly reminder scheduler stays active.
+Run exactly one `api`: login limits and the weekly reminder timer live in its memory. Its settings are in `.env.api` on the server, which is never committed. nginx must send `X-Forwarded-For $remote_addr`, or every visitor shares one login limit.
+
+[`deploy/deploy.sh`](deploy/deploy.sh) pulls `main`, builds, restarts, and goes back to the previous image if the new one is not healthy. The server runs its own copy, so after changing the script install it again:
+
+```bash
+sudo install -m 755 deploy/deploy.sh /usr/local/sbin/deploy-upsolve
+```
 
 ### GitHub Actions Pipeline
 
@@ -370,7 +378,7 @@ Because `api` has no public service, Fly keeps it running continuously, so the i
 
 1. **`frontend` job**: `npm ci`, `npm run lint`, `npm test -- --runInBand`, `tsc --noEmit`, and `npm run build`.
 2. **`backend` job**: `npm ci`, `npm run lint`, `npm test -- --runInBand`, `npm run test:e2e -- --runInBand`, `npm run typecheck`, and `npm run build`.
-3. **`deploy` job**: On pushes to `main`, runs `flyctl deploy --remote-only` using the `FLY_API_TOKEN` repository secret once both jobs pass.
+3. **`deploy` job**: On pushes to `main`, runs `deploy/deploy.sh` on the server over SSH once both jobs pass. It needs the repository secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` and `DEPLOY_TARGET` (`user@host`).
 
 `npm audit --audit-level=moderate` runs in both jobs on pushes to `main` and in the weekly run, not on pull requests, so a new advisory never fails a contributor's change.
 
