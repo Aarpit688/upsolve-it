@@ -3,7 +3,7 @@
 import { isTrainingProblemCountedSolved } from "@/services/training/problemCountedSolved";
 import type { Training } from "@/types/Training";
 import type { TrainingProblem } from "@/types/TrainingProblem";
-import type { ModeLine, Tally } from "./insights";
+import type { ModeLine, Tally } from "./figures";
 import "./insights.css";
 
 /** Solve rate per rating step: a column per step, its height the tries, the lit part the solves. */
