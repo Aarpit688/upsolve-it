@@ -1,0 +1,22 @@
+name: Bug report
+description: Something on the site does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Page
+      description: The address of the page, for example /upsolve
+  - type: input
+    attributes:
+      label: Browser and device
+      description: For example Chrome on Android
+  - type: textarea
+    attributes:
+      label: Screenshot or error text
+      description: Do not paste passwords, codes or tokens.

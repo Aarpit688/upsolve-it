@@ -44,7 +44,7 @@
    - The "Track" design system (dark, one volt accent, condensed uppercase headlines, sharp corners): tokens and component classes (`u-*`, `t-*`) live in `app/globals.css`
    - Layout with Tailwind utilities; components and type with the `u-*` / `t-*` classes
    - `components/ui/kit.tsx`: `PageHead`, `Stat`, `Rank`, `Bar`, `EmptyState`; `utils/rank.ts` is the one source for Codeforces ranks
-   - Token colour classes only (`bg-surface`, `border-line`, `text-ink-muted`, `text-solved`); no hex values, no sidebar, no mascot, dark theme only; headlines and buttons are uppercased by CSS, so write copy in sentence case
+   - Token colour classes only (`bg-surface`, `border-line`, `text-ink-muted`, `text-solved`); no hex values, no sidebar, no mascot, dark theme only for now (light mode is issue #19); headlines and buttons are uppercased by CSS, so write copy in sentence case
    - Component variants via `cn()` utility from `@/lib/utils`
 
 4. **Data Fetching**:
