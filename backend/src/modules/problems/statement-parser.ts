@@ -1,4 +1,15 @@
-import * as cheerio from 'cheerio';
+import {
+  childElements,
+  copy,
+  findAll,
+  findOne,
+  innerHtml,
+  parseHtml,
+  remove,
+  replaceWithText,
+  text,
+  type HtmlElement,
+} from '../../common/utils/html';
 import sanitizeHtml from 'sanitize-html';
 
 /** A part of a statement. "other" is anything a judge adds, under its own title. */
@@ -100,37 +111,30 @@ const withoutLetter = (title: string) =>
 
 /** A Codeforces problem page. Null when the page holds no statement. */
 export function parseCodeforcesStatement(page: string): ParsedStatement | null {
-  const $ = cheerio.load(page);
-  const root = $('.problem-statement').first();
-  if (!root.length) return null;
+  const root = findOne(parseHtml(page), '.problem-statement');
+  if (!root) return null;
   const base = 'https://codeforces.com/';
 
   const limit = (selector: string) => {
-    const el = root.find(`.header ${selector}`).first().clone();
-    el.find('.property-title').remove();
-    return oneLine(el.text());
+    const found = findOne(root, `.header ${selector}`);
+    if (!found) return '';
+    const el = copy(found);
+    findAll(el, '.property-title').forEach((title) => remove(title));
+    return oneLine(text(el));
   };
   // A sample is either plain text with <br>, or one <div> per line.
-  const pre = (el: Parameters<typeof $>[0]) => {
-    const node = $(el);
-    const lines = node.find('.test-example-line');
+  const pre = (node: HtmlElement) => {
+    const lines = findAll(node, '.test-example-line');
     if (lines.length)
-      return sampleText(
-        lines
-          .map((_, l) => $(l).text())
-          .get()
-          .join('\n'),
-      );
-    node.find('br').replaceWith('\n');
-    return sampleText(node.text());
+      return sampleText(lines.map((line) => text(line)).join('\n'));
+    findAll(node, 'br').forEach((br) => replaceWithText(br, '\n'));
+    return sampleText(text(node));
   };
-  const outputs = root.find('.sample-test .output pre').get();
-  const samples = root
-    .find('.sample-test .input pre')
-    .get()
-    .flatMap((input, i) =>
+  const outputs = findAll(root, '.sample-test .output pre');
+  const samples = findAll(root, '.sample-test .input pre').flatMap(
+    (input, i) =>
       outputs[i] ? [{ input: pre(input), output: pre(outputs[i]) }] : [],
-    );
+  );
 
   const KINDS: Record<string, StatementSection['kind']> = {
     'input-specification': 'input',
@@ -138,22 +142,22 @@ export function parseCodeforcesStatement(page: string): ParsedStatement | null {
     note: 'note',
   };
   const sections: StatementSection[] = [];
-  root.children().each((_, el) => {
-    const part = $(el).clone();
-    const name = (part.attr('class') ?? '').split(/\s+/)[0];
-    if (name === 'header' || name === 'sample-tests') return;
-    const heading = part.children('.section-title').first();
-    const title = oneLine(heading.text());
-    heading.remove();
-    const html = clean(part.html() ?? '', base);
-    if (!html) return;
+  for (const el of childElements(root)) {
+    const part = copy(el);
+    const name = (part.attribs.class ?? '').split(/\s+/)[0];
+    if (name === 'header' || name === 'sample-tests') continue;
+    const heading = childElements(part, '.section-title')[0];
+    const title = oneLine(text(heading));
+    remove(heading);
+    const html = clean(innerHtml(part), base);
+    if (!html) continue;
     const kind = KINDS[name] ?? (title ? 'other' : 'story');
     sections.push(kind === 'other' ? { kind, title, html } : { kind, html });
-  });
+  }
   if (!sections.length) return null;
 
   return {
-    title: withoutLetter(oneLine(root.find('.header .title').first().text())),
+    title: withoutLetter(oneLine(text(findOne(root, '.header .title')))),
     timeLimit: limit('.time-limit'),
     memoryLimit: limit('.memory-limit'),
     sections,
@@ -163,11 +167,10 @@ export function parseCodeforcesStatement(page: string): ParsedStatement | null {
 
 /** An AtCoder task page: the English statement when there is one. Null without a statement. */
 export function parseAtcoderStatement(page: string): ParsedStatement | null {
-  const $ = cheerio.load(page);
-  const all = $('#task-statement').first();
-  if (!all.length) return null;
-  const english = all.find('.lang-en').first();
-  const root = english.length ? english : all;
+  const doc = parseHtml(page);
+  const all = findOne(doc, '#task-statement');
+  if (!all) return null;
+  const root = findOne(all, '.lang-en') ?? all;
   const base = 'https://atcoder.jp/';
 
   const KINDS: [RegExp, StatementSection['kind']][] = [
@@ -180,45 +183,46 @@ export function parseAtcoderStatement(page: string): ParsedStatement | null {
   const sections: StatementSection[] = [];
   const samples: ParsedStatement['samples'] = [];
   // Every part of an AtCoder statement is a <section> under its own <h3>.
-  root.find('section').each((_, el) => {
-    const part = $(el).clone();
-    const heading = part.children('h3').first();
-    const title = oneLine(heading.text());
-    heading.remove();
+  for (const el of findAll(root, 'section')) {
+    const part = copy(el);
+    const heading = childElements(part, 'h3')[0];
+    const title = oneLine(text(heading));
+    remove(heading);
 
     const input = /^(Sample Input|入力例)\s*(\d+)/.exec(title);
     const output = /^(Sample Output|出力例)\s*(\d+)/.exec(title);
     if (input || output) {
       const n = Number((input ?? output)![2]) - 1;
-      const block = part.children('pre').first();
-      const text = sampleText(block.text());
-      block.remove();
-      if (input) samples[n] = { input: text, output: '' };
+      const block = childElements(part, 'pre')[0];
+      const sample = sampleText(text(block));
+      remove(block);
+      if (input) samples[n] = { input: sample, output: '' };
       else if (samples[n]) {
-        samples[n].output = text;
+        samples[n].output = sample;
         // what follows the output is the judge's explanation of the sample
-        const note = clean(part.html() ?? '', base);
+        const note = clean(innerHtml(part), base);
         if (note) samples[n].note = note;
       }
-      return;
+      continue;
     }
 
-    const html = clean(part.html() ?? '', base);
-    if (!html) return;
+    const html = clean(innerHtml(part), base);
+    if (!html) continue;
     const kind = KINDS.find(([name]) => name.test(title))?.[1] ?? 'other';
     sections.push(kind === 'other' ? { kind, title, html } : { kind, html });
-  });
+  }
   if (!sections.length) return null;
 
   const limits = /Time Limit:\s*([^/<]+)\/\s*Memory Limit:\s*([^<\n]+)/.exec(
-    all.parent().text(),
+    all.parent ? text(all.parent) : '',
   );
   // "E - Dice Product 3", with the page's own controls taken out of the heading
-  const heading = $('span.h2').first().clone();
-  heading.find('a, button').remove();
+  const found = findOne(doc, 'span.h2');
+  const heading = found && copy(found);
+  if (heading) findAll(heading, 'a, button').forEach((el) => remove(el));
 
   return {
-    title: withoutLetter(oneLine(heading.text())),
+    title: withoutLetter(oneLine(text(heading))),
     timeLimit: oneLine(limits?.[1] ?? ''),
     memoryLimit: oneLine(limits?.[2] ?? ''),
     sections,
