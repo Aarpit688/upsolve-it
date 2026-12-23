@@ -99,3 +99,51 @@ it("accepts accented letters in LinkedIn usernames and encodes the href", () => 
     },
   ]);
 });
+
+it("decodes a pasted LinkedIn link with percent-encoded letters", () => {
+  const username = normalizeLink(
+    "linkedin",
+    "https://www.linkedin.com/in/jos%C3%A9-garc%C3%ADa-123",
+  );
+  expect(username).toBe("josé-garcía-123");
+  expect(linkError("linkedin", username)).toBeNull();
+  expect(
+    normalizeLink(
+      "linkedin",
+      "https://www.linkedin.com/in/jos%C3%A9-garc%C3%ADa-123/?trk=x",
+    ),
+  ).toBe("josé-garcía-123");
+});
+
+it("returns usernames in NFC form, so é stored as e + U+0301 becomes one letter", () => {
+  const composed = "jos\u00e9-garc\u00eda-123";
+  const decomposed = "jose\u0301-garci\u0301a-123";
+  expect(decomposed).not.toBe(composed);
+  expect(normalizeLink("linkedin", decomposed)).toBe(composed);
+  expect(
+    normalizeLink(
+      "linkedin",
+      "https://www.linkedin.com/in/jose%CC%81-garci%CC%81a-123",
+    ),
+  ).toBe(composed);
+  expect(
+    linkError("linkedin", normalizeLink("linkedin", decomposed)),
+  ).toBeNull();
+});
+
+it("keeps a malformed percent-encoded link as typed and rejects it", () => {
+  const pasted = "https://www.linkedin.com/in/%E0%A4%A";
+  expect(() => normalizeLink("linkedin", pasted)).not.toThrow();
+  const value = normalizeLink("linkedin", pasted);
+  expect(value).toBe("%E0%A4%A");
+  expect(linkError("linkedin", value)).toMatch(/LinkedIn username/);
+});
+
+it("leaves plain usernames and unencoded links unchanged", () => {
+  expect(normalizeLink("linkedin", "mona-adel-1a2b3c")).toBe(
+    "mona-adel-1a2b3c",
+  );
+  expect(normalizeLink("linkedin", "josé-garcía-123")).toBe("josé-garcía-123");
+  expect(normalizeLink("github", "https://github.com/octocat")).toBe("octocat");
+  expect(normalizeLink("x", "@jack")).toBe("jack");
+});
