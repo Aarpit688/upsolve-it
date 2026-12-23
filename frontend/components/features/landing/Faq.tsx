@@ -1,15 +1,17 @@
 type Question = { q: string; a: string; landing?: true };
 
-/** Every answer is checked against the code: the import window and gym rule in
- *  backend upsolve/utils/contest-sync.ts, the reminder in reminders.service.ts. */
+/** Every answer is checked against the code: handle proof and password reset in
+ *  backend auth/auth.service.ts, the import window and gym rule in
+ *  upsolve/utils/contest-sync.ts, the AtCoder mix in the training page, the
+ *  reminder in reminders.service.ts. */
 export const FAQ_GROUPS: { id: string; title: string; items: Question[] }[] = [
   {
     id: "account",
     title: "Your account",
     items: [
       {
-        q: "Do you need my Codeforces password?",
-        a: "No. You prove a handle is yours by placing a short code in your Codeforces first-name field, then restoring your name. Upsolve It never sees your Codeforces login.",
+        q: "Do you need my Codeforces or AtCoder password?",
+        a: "No. You prove a handle is yours by placing a short code in the First name field of your Codeforces profile, or the Affiliation field of your AtCoder profile, then putting your old value back. Upsolve It never sees your login on either judge.",
         landing: true,
       },
       {
@@ -19,7 +21,7 @@ export const FAQ_GROUPS: { id: string; title: string; items: Question[] }[] = [
       },
       {
         q: "I forgot my password. How do I get back in?",
-        a: "Reset it by proving the handle is yours again: place a new short code in your Codeforces first-name field, then choose a new password. A reset ends every session that was signed in with the old one.",
+        a: 'Choose "Forgot password?" on the login page and type your username or email. We email you a 6-digit code that works for 10 minutes, then you choose a new password. If your account has no confirmed email, you prove it with a short code in the First name field of your Codeforces profile instead. A reset ends every session that was signed in with the old one.',
       },
     ],
   },
@@ -29,11 +31,11 @@ export const FAQ_GROUPS: { id: string; title: string; items: Question[] }[] = [
     items: [
       {
         q: "Which platforms does it work with?",
-        a: "Codeforces today: your handle, your rating, the problems and the verdicts all come from there. More platforms are planned.",
+        a: "Codeforces and AtCoder. Connect one or both. Training sets, the upsolve queue, the daily problem and the contest calendar use both. Topics are Codeforces tags, so a set drawn by topic is Codeforces only.",
       },
       {
         q: "How is a set chosen?",
-        a: "Every set is made of Codeforces problems at ratings picked by the mode. Ladder and Weakness use the level you choose. Speed round, Contest and Endurance work from your own rating.",
+        a: "Every set is made of problems at ratings picked by the mode. Ladder and Weakness use the level you choose. Speed round, Contest and Endurance work from your own rating. With an AtCoder username saved, AtCoder problems are mixed in, with ratings estimated on the Codeforces scale.",
       },
       {
         q: "Can I choose the topics?",
@@ -55,12 +57,12 @@ export const FAQ_GROUPS: { id: string; title: string; items: Question[] }[] = [
     items: [
       {
         q: "Where does the upsolve queue come from?",
-        a: "Unsolved problems from your training sessions, plus problems you attempted and did not solve in Codeforces contests over the last 90 days. Gym contests are left out.",
+        a: "Unsolved problems from your training sessions, plus problems you attempted and did not solve in Codeforces and AtCoder contests over the last 90 days. Codeforces gym contests are left out.",
         landing: true,
       },
       {
         q: "How do I know a problem is done?",
-        a: "Sync and Upsolve It checks your Codeforces submissions. A problem is marked solved as soon as an accepted verdict appears.",
+        a: "Sync and Upsolve It checks your submissions on the judge. A problem is marked solved as soon as an accepted verdict appears.",
         landing: true,
       },
       {

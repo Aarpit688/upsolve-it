@@ -28,8 +28,7 @@ const SECTIONS = [
         <p>
           Upsolve It gives it a shape: timed problem sets built around your
           rating, one queue for everything you missed, and a record of the work
-          you put in. It works with Codeforces today, and it is built so other
-          platforms can follow.
+          you put in. It works with Codeforces and AtCoder.
         </p>
       </>
     ),

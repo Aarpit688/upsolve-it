@@ -6,7 +6,7 @@ export const SITE_TITLE =
   "Upsolve It: Competitive Programming Practice, With a Plan";
 export const SOCIAL_TITLE = "Make your next solve count. | Upsolve It";
 export const SITE_DESCRIPTION =
-  "Train on timed problem sets built around your rating, keep every problem you miss in one upsolve queue, and watch your streaks and performance grow. Works with Codeforces today. Free and open source.";
+  "Train on timed problem sets built around your rating, keep every problem you miss in one upsolve queue, and watch your streaks and performance grow. Works with Codeforces and AtCoder. Free and open source.";
 
 export const NO_INDEX_ROBOTS: Metadata["robots"] = {
   index: false,
@@ -49,7 +49,7 @@ export const PUBLIC_PAGES = {
   "/faq": {
     title: "FAQ",
     description:
-      "Short answers about Upsolve It: Codeforces handle verification, training sessions, where the upsolve queue comes from, and the weekly reminder email.",
+      "Short answers about Upsolve It: handle verification, training sessions, where the upsolve queue comes from, and the weekly reminder email.",
   },
   "/contests": {
     title: "Contest Calendar",
