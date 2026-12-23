@@ -1,4 +1,4 @@
-import * as cheerio from 'cheerio';
+import { findAll, findOne, parseHtml, text } from '../../common/utils/html';
 
 export const JUDGES = ['codeforces', 'atcoder'] as const;
 export type Judge = (typeof JUDGES)[number];
@@ -38,24 +38,21 @@ export function parseCodeforcesContests(data: any): UpcomingContest[] {
  * `2026-11-28 21:00:00+0900`, a link to `/contests/abc486`, and `01:40`.
  */
 export function parseAtcoderContests(page: string): UpcomingContest[] {
-  const $ = cheerio.load(page);
+  const doc = parseHtml(page);
   // AtCoder leaves the table out when nothing is scheduled. A page with none
   // of its contest tables is not the contests page any more.
-  if (!$('[id^="contest-table-"]').length)
+  if (!findAll(doc, '[id^="contest-table-"]').length)
     throw new Error('no contest tables on the page');
-  const rows = $('#contest-table-upcoming tbody tr').toArray();
+  const rows = findAll(doc, '#contest-table-upcoming tbody tr');
   const contests = rows.flatMap((row): UpcomingContest[] => {
-    const time = $(row)
-      .find('time')
-      .text()
+    const time = findAll(row, 'time')
+      .map((el) => text(el))
+      .join('')
       .trim()
       .match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)([+-]\d\d):?(\d\d)$/);
-    const link = $(row).find('a[href^="/contests/"]').first();
-    const id = link.attr('href')?.match(/^\/contests\/([\w-]+)$/)?.[1];
-    const duration = $(row)
-      .find('td')
-      .eq(2)
-      .text()
+    const link = findOne(row, 'a[href^="/contests/"]');
+    const id = link?.attribs.href?.match(/^\/contests\/([\w-]+)$/)?.[1];
+    const duration = text(findAll(row, 'td')[2])
       .trim()
       .match(/^(\d+):(\d\d)$/);
     const startsAt = time
@@ -67,7 +64,7 @@ export function parseAtcoderContests(page: string): UpcomingContest[] {
       {
         judge: 'atcoder',
         id,
-        name: link.text().trim(),
+        name: text(link).trim(),
         startsAt: startsAt.toISOString(),
         durationMinutes: Number(duration[1]) * 60 + Number(duration[2]),
         url: `https://atcoder.jp/contests/${id}`,
