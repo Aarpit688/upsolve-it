@@ -76,14 +76,15 @@ export class ProfileLinksDto {
   )
   github?: string;
 
-  // ponytail: ASCII only. LinkedIn also issues slugs with accented letters;
-  // widen this (and the web app's copy) if someone needs one.
   @Optional()
   @IsString()
   @Transform(trim)
   @Matches(
-    /^(?:[A-Za-z0-9-]{3,100})?$/,
-    usernameOnly('LinkedIn', 'letters, digits and hyphens, 3 to 100'),
+    /^(?:[\p{L}0-9-]{3,100})?$/u,
+    usernameOnly(
+      'LinkedIn',
+      'letters (including accented), digits and hyphens, 3 to 100',
+    ),
   )
   linkedin?: string;
 

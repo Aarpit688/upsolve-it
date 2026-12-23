@@ -86,3 +86,16 @@ it("builds hrefs from usernames and drops anything that is not one", () => {
   ]);
   expect(profileLinkList(undefined)).toEqual([]);
 });
+
+it("accepts accented letters in LinkedIn usernames and encodes the href", () => {
+  expect(linkError("linkedin", "josé-garcía-123")).toBeNull();
+  expect(linkError("linkedin", "a/b")).not.toBeNull();
+  expect(profileLinkList({ linkedin: "josé-garcía-123" })).toEqual([
+    {
+      key: "linkedin",
+      label: "LinkedIn",
+      username: "josé-garcía-123",
+      href: "https://www.linkedin.com/in/jos%C3%A9-garc%C3%ADa-123",
+    },
+  ]);
+});
