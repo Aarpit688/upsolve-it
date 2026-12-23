@@ -274,15 +274,17 @@ export function renderEmailChangedNotice(name: string, appUrl: string) {
   const lead =
     'the email of your Upsolve It account was changed. This address no longer logs it in, resets its password or gets its reminders.';
   const about = `The account ${name} used this address until now. This is the only email about the change.`;
+  // A reset by email would now go to the new address, so the way back for
+  // someone who did not ask is the Codeforces profile proof, or us.
   const ignore =
-    'If you made this change, there is nothing to do. If you did not, reset your password now, or write to us through the contact page.';
+    'If you made this change, there is nothing to do. If you did not, open the reset page, type your username, and choose to use your Codeforces profile, which sets a new password without any email. If that is not offered, write to us through the contact page.';
   return {
     subject: 'The email of your Upsolve It account was changed',
     text: [
       `Hi ${name},`,
       '',
       `${lead[0].toUpperCase()}${lead.slice(1)}`,
-      ...(reset ? ['', `Reset your password: ${reset}`] : []),
+      ...(reset ? ['', `The reset page: ${reset}`] : []),
       '',
       `What this email is for: ${about}`,
       ignore,
@@ -293,7 +295,7 @@ export function renderEmailChangedNotice(name: string, appUrl: string) {
       eyebrow: 'Account email',
       title: 'Your email was changed.',
       body: `${paragraph(`Hi ${strong(escapeHtml(name))}, ${lead}`)}
-${reset ? button('Reset your password', reset) : ''}`,
+${reset ? button('Open the reset page', reset) : ''}`,
       about: `The account ${strong(escapeHtml(name))} used this address until now. This is the only email about the change.`,
       footer: ignore,
     }),

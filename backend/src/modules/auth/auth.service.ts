@@ -66,6 +66,15 @@ const loginUserLimiter = new RateLimiterMemory({
   blockDuration: 900,
 });
 
+// Asking a signed-in account for its password again: five tries in fifteen
+// minutes, right or wrong. Its own count, so failed log-ins by a stranger
+// cannot use it up.
+const passwordCheckLimiter = new RateLimiterMemory({
+  points: 5,
+  duration: 900,
+  blockDuration: 900,
+});
+
 const RESET_LIFETIME_MS = 10 * 60 * 1000;
 
 // Sign-ups from one address: each one sends an email to whoever was typed in.
@@ -348,19 +357,23 @@ export class AuthService implements OnModuleInit {
 
   /**
    * The account's own password, asked for again before something that cannot
-   * be taken back. Wrong guesses count against the same limit as failed
-   * log-ins, so this is no easier way to try passwords.
+   * be taken back. Every try is counted before it is looked at, so once the
+   * tries are used up even the right password is refused: a stolen session
+   * cannot be used to guess it.
    */
   async checkPassword(user: UserDocument, password: string) {
     const id = String(user._id);
-    if (await bcrypt.compare(password, user.password)) {
-      await loginUserLimiter.delete(id);
-      return;
+    const limit = await this.rateLimit(id, passwordCheckLimiter);
+    if (!limit.success) {
+      throw new HttpException(
+        'Too many tries. Wait a few minutes, then try again.',
+        429,
+      );
     }
-    const limit = await this.rateLimit(id, loginUserLimiter);
-    throw limit.success
-      ? new BadRequestException('That password is not right.')
-      : new HttpException('Too many failed attempts. Try again later.', 429);
+    if (!(await bcrypt.compare(password, user.password))) {
+      throw new BadRequestException('That password is not right.');
+    }
+    await passwordCheckLimiter.delete(id);
   }
 
   /** Stores a fresh 6-digit code for the account, hashed, and mails it. */

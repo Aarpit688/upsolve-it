@@ -132,6 +132,22 @@ describe('changing a confirmed account email', () => {
     expect((await account('ali')).pendingEmail ?? null).toBeNull();
   });
 
+  it('refuses even the right password once the tries are used up', async () => {
+    await users.create({
+      username: 'guessed',
+      email: 'guessed@example.com',
+      emailVerified: true,
+      password: await bcrypt.hash(PASSWORD, 4),
+    });
+    for (let i = 0; i < 5; i++)
+      await expect(
+        auth.checkPassword(await account('guessed'), 'Wrong-pass-1!'),
+      ).rejects.toThrow('That password is not right.');
+    await expect(
+      auth.checkPassword(await account('guessed'), PASSWORD),
+    ).rejects.toThrow('Too many tries.');
+  });
+
   it('refuses an account whose email is not confirmed yet', async () => {
     await expect(
       auth.changeEmail(await account('nour'), 'new@example.com', PASSWORD),

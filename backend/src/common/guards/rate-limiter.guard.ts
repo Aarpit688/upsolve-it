@@ -125,6 +125,17 @@ export class RateLimiterGuard implements CanActivate {
         duration: 60 * 15,
         keyPrefix: 'auth:reset-password',
       },
+      // Both ask for the password again and cannot be taken back.
+      'AuthController.changeEmail': {
+        points: 5,
+        duration: 60 * 15,
+        keyPrefix: 'auth:email-change',
+      },
+      'AccountController.deleteOwnAccount': {
+        points: 5,
+        duration: 60 * 15,
+        keyPrefix: 'account:delete',
+      },
       // Each of these spends something that is not ours: a run at the code
       // runner, a page read from a judge.
       'RunnerController.run': {
