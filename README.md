@@ -177,9 +177,12 @@ upsolve-it/
 
 ## Quick Start
 
+> [!TIP]
+> Here to contribute? You need no database and no secrets: `npm run dev:memory` in `backend` starts the API on a throwaway in-memory MongoDB with a demo account. The steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ### Prerequisites
 - **Node.js 24+** (matches CI and Docker; Node `22.12+` minimum for frontend test dependencies) and **npm**
-- **MongoDB** (local instance or MongoDB Atlas)
+- **MongoDB** as a replica set (MongoDB Atlas clusters are). The API uses transactions, which a single plain `mongod` refuses.
 
 ### 1. Clone the repository
 
@@ -338,28 +341,19 @@ Because `api` has no public service, Fly keeps it running continuously, so the i
 
 ### GitHub Actions Pipeline
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and push to `main`:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request, on every push to `main`, and once a week:
 
-1. **`frontend` job**: `npm ci`, `npm audit --audit-level=moderate`, `npm run lint`, `npm test -- --runInBand`, `tsc --noEmit`, and `npm run build`.
-2. **`backend` job**: `npm ci`, `npm run lint`, `npm test -- --runInBand`, `npm run test:e2e -- --runInBand`, `npm run typecheck`, `npm audit --audit-level=moderate`, and `npm run build`.
+1. **`frontend` job**: `npm ci`, `npm run lint`, `npm test -- --runInBand`, `tsc --noEmit`, and `npm run build`.
+2. **`backend` job**: `npm ci`, `npm run lint`, `npm test -- --runInBand`, `npm run test:e2e -- --runInBand`, `npm run typecheck`, and `npm run build`.
 3. **`deploy` job**: On pushes to `main`, runs `flyctl deploy --remote-only` using the `FLY_API_TOKEN` repository secret once both jobs pass.
+
+`npm audit --audit-level=moderate` runs in both jobs on pushes to `main` and in the weekly run, not on pull requests, so a new advisory never fails a contributor's change.
 
 ---
 
 ## Contributing
 
-Contributions, bug reports, and feature ideas are welcome!
-
-1. Fork the repository and create a branch from `main`.
-2. Make your changes and verify both workspaces pass the CI checks:
-   ```bash
-   # Frontend checks
-   cd frontend && npm run lint && npm test -- --runInBand && npx tsc --noEmit --incremental false && npm run build
-
-   # Backend checks
-   cd backend && npm run lint && npm test -- --runInBand && npm run test:e2e -- --runInBand && npm run typecheck && npm run build
-   ```
-3. Open a pull request against `main`, or [open an issue](https://github.com/Mohamediibra7im/upsolve-it/issues) to report a bug or propose an improvement.
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the one-command local setup, the commit format and the checks to run. Issues marked [`good first issue`](https://github.com/Mohamediibra7im/upsolve-it/labels/good%20first%20issue) are a good place to start. Report security problems privately: see [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -369,4 +363,4 @@ Built under the **[HNU - FCSIT ICPC Community](https://hnuicpc.tech)** by **[Moh
 
 - **Live App**: [upsolve-it.hnuicpc.tech](https://upsolve-it.hnuicpc.tech)
 - **Issues & Feedback**: [GitHub Issues](https://github.com/Mohamediibra7im/upsolve-it/issues)
-- **License**: The frontend package includes an MIT license at [`frontend/LICENSE`](frontend/LICENSE); the monorepo root does not currently define a top-level license file.
+- **License**: [MIT](LICENSE)

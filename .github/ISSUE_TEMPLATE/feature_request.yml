@@ -1,0 +1,20 @@
+name: Idea
+description: Suggest something new or a change to how something works
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: The problem
+      description: What are you trying to do that is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: Help
+      options:
+        - label: I want to build this myself

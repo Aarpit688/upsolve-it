@@ -1,0 +1,12 @@
+{
+  "name": "upsolve-it",
+  "private": true,
+  "description": "Git hooks for the repository. The apps live in frontend/ and backend/.",
+  "license": "MIT",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "9.1.7"
+  }
+}

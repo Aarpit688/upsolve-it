@@ -5,6 +5,18 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Weekly, so a new advisory in a dependency is seen even in a quiet week.
+  schedule:
+    - cron: '0 6 * * 1'
+
+# The checks only read the code. Deploying uses the Fly token, not this one.
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run it replaces. Runs on main never cancel.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   frontend:
@@ -27,6 +39,8 @@ jobs:
         run: npm ci
 
       - name: Audit all dependencies
+        # Not on pull requests: an advisory the author did not cause must not fail their change.
+        if: github.event_name != 'pull_request'
         run: npm audit --audit-level=moderate
 
       - name: Run ESLint
@@ -73,6 +87,8 @@ jobs:
         run: npm run typecheck
 
       - name: Audit all dependencies
+        # Not on pull requests: an advisory the author did not cause must not fail their change.
+        if: github.event_name != 'pull_request'
         run: npm audit --audit-level=moderate
 
       - name: Build NestJS app
@@ -91,7 +107,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Setup flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@master
+        uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
       - name: Deploy to Fly.io
         run: flyctl deploy --remote-only

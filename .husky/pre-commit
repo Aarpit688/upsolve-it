@@ -1,0 +1,8 @@
+# Lint the side(s) whose code this commit touches. A commit of only docs
+# lints nothing. Tests and type checks run in CI.
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+for side in frontend backend; do
+  if echo "$staged" | grep -qE "^$side/.*\.(ts|tsx|js|jsx|mjs|cjs)$"; then
+    npm --prefix "$side" run lint || exit 1
+  fi
+done
