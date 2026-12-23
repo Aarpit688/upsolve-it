@@ -33,8 +33,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <p>
           Upsolve It keeps what it needs to run your training: your account,
           your sessions, your upsolve queue and the profile you choose to write.
-          It reads public data from Codeforces by your handle. It never asks for
-          your Codeforces password.
+          It reads public data from Codeforces and AtCoder by your handle. It
+          never asks for your password on either of them.
         </p>
         <p>
           Nothing here is sold, and nothing is used for advertising. Your
@@ -50,9 +50,14 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
       <List
         items={[
           <>
-            <B>Your account.</B> Your Codeforces handle and a password you
-            choose for this site. The password is stored only as a one-way hash,
-            so nobody, including us, can read it.
+            <B>Your account.</B> A username, your email address and a password
+            you choose for this site. An account made before sign-up asked for
+            an email has none until you add one. The password is stored only as
+            a one-way hash, so nobody, including us, can read it.
+          </>,
+          <>
+            <B>Your judge handles.</B> Your Codeforces handle, your AtCoder
+            username, or both, and whether you have proved each one is yours.
           </>,
           <>
             <B>Your Codeforces profile.</B> Rating, rank, best rating,
@@ -60,13 +65,14 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           </>,
           <>
             <B>Your training.</B> Every session you run here: the problems, the
-            times, what you solved, your streaks and the statistics built from
-            them.
+            times, what you solved, the daily problems you solved, your streaks
+            and the statistics built from them.
           </>,
           <>
             <B>Your upsolve queue.</B> The problems you missed in sessions and
-            in recent contests, whether you have solved them since, and the ones
-            you removed so they are not added again.
+            in recent contests, whether you have solved them since, the notes
+            you write on them, and the ones you removed so they are not added
+            again.
           </>,
           <>
             <B>What you write about yourself.</B> A display name, a short bio,
@@ -78,7 +84,14 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             are friends with.
           </>,
           <>
-            <B>An email address,</B> only if you turn on the weekly reminder.
+            <B>Your rooms.</B> When you train in a room: who joined, and what
+            each person tried and solved there. A room is deleted two days after
+            it was opened. The session you ran in it stays in your training
+            history.
+          </>,
+          <>
+            <B>When you were last online.</B> Whether you are online right now
+            is not stored.
           </>,
           <>
             <B>Your sign-ins.</B> For each browser you sign in from: a hashed
@@ -92,20 +105,21 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   },
   {
     id: "codeforces",
-    title: "What comes from Codeforces",
+    title: "What comes from Codeforces and AtCoder",
     body: (
       <>
         <p>
           We ask the public Codeforces API about your handle: your profile, the
           contests you took part in and your submissions. That is how sessions
           know a problem is solved and how missed contest problems reach your
-          queue.
+          queue. For an AtCoder username we read your public submissions in the
+          same way.
         </p>
         <p>
-          To prove a handle is yours, you place a short code in the first-name
-          field of your Codeforces profile for a moment. We read that field
-          once, then you can change it back. We never see or store your
-          Codeforces password.
+          To prove a handle is yours, you place a short code for a moment in the
+          First name field of your Codeforces profile, or the Affiliation field
+          of your AtCoder profile. We read that field once, then you can change
+          it back. We never see or store your password on either judge.
         </p>
       </>
     ),
@@ -121,20 +135,26 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             settings.
           </>,
           <>
-            <B>Your friends.</B> Your handle, rating, avatar and a summary of
-            your training.
+            <B>Your friends.</B> Your handle, rating, avatar, a summary of your
+            training, the queue problems you both still owe, and whether you are
+            online or when you last were.
+          </>,
+          <>
+            <B>People in a room with you.</B> Your name, avatar, rating and what
+            you solved in that room.
           </>,
           <>
             <B>Everyone, only if you say so.</B> A public profile is off until
-            you switch it on in Settings, and it needs a verified handle. It
-            shows your handle, rating, the name, bio and links you wrote, your
-            training totals and your activity. Switch it off and the page is
-            gone.
+            you switch it on in Settings, and it needs a verified Codeforces
+            handle. It shows your handle, rating, the name, bio and links you
+            wrote, your training totals and your activity. Switch it off and the
+            page is gone.
           </>,
           <>
-            <B>Administrators.</B> The people who run the site can see accounts
-            and their statistics to keep the service working, and their own
-            actions are recorded in an audit log. They cannot see your password.
+            <B>Administrators.</B> The people who run the site can see accounts,
+            with the account email and when it was last online, and their
+            statistics to keep the service working. Their own actions are
+            recorded in an audit log. They cannot see your password.
           </>,
         ]}
       />
@@ -144,13 +164,21 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     id: "email",
     title: "Email",
     body: (
-      <p>
-        We email you only if you ask for the weekly reminder. You confirm the
-        address first, you get at most one message a week listing what is still
-        waiting in your queue, and nothing is sent when the queue is clear.
-        Every message has a link that turns the reminder off, and you can also
-        turn it off from the upsolve page. The address is used for nothing else.
-      </p>
+      <>
+        <p>
+          We use your account email for three things: the code that confirms the
+          address, the code that resets your password when you ask for one, and
+          the weekly reminder if you turn it on. Each code works for ten minutes
+          and is stored only as a one-way hash.
+        </p>
+        <p>
+          The reminder is off until you switch it on. You get at most one
+          message a week listing what is still waiting in your queue, and
+          nothing is sent when the queue is clear. Every reminder has a link
+          that turns it off, and you can also turn it off from the upsolve page
+          or in Settings. The address is used for nothing else.
+        </p>
+      </>
     ),
   },
   {
@@ -224,7 +252,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
               <B>Cloudflare</B> provides the visit counts.
             </>,
             <>
-              <B>Gmail</B> delivers the reminder emails.
+              <B>Gmail</B> delivers our emails.
             </>,
           ]}
         />
@@ -241,7 +269,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           items={[
             "Edit or clear your display name, bio, links and avatar in Settings.",
             "Switch your public profile on or off at any time.",
-            "Turn the weekly reminder off, which also removes your email address.",
+            "Turn the weekly reminder off at any time. Your account email stays, because you log in and reset your password with it.",
             "Delete a session from your history, or remove a problem from your queue.",
             "Remove a friend, or decline a request.",
             "Sign out, which ends that browser’s session.",
@@ -272,7 +300,7 @@ export default function Page() {
   return (
     <DocPage
       path="/privacy"
-      eyebrow="Privacy policy · Last updated November 2026"
+      eyebrow="Privacy policy · Last updated December 2026"
       title="Your privacy matters."
       lead="What Upsolve It stores about you, where it comes from, who can see it, and what you can change or remove."
       sections={SECTIONS}
