@@ -54,6 +54,11 @@ import {
   FriendRequest,
   FriendRequestSchema,
 } from '../src/modules/friends/schemas/friend-request.schema';
+import {
+  DailySolve,
+  DailySolveSchema,
+} from '../src/modules/daily/daily.schema';
+import { Room, RoomSchema } from '../src/modules/rooms/schemas/room.schema';
 
 jest.setTimeout(120_000);
 
@@ -65,6 +70,7 @@ const OWNED: [string, string[]][] = [
   [DismissedUpsolve.name, ['user']],
   [RefreshToken.name, ['userId']],
   [PasswordResetChallenge.name, ['userId']],
+  [DailySolve.name, ['user']],
 ];
 
 describe('admin deletes a user', () => {
@@ -74,6 +80,7 @@ describe('admin deletes a user', () => {
   let users: Model<UserDocument>;
   let close: () => Promise<void>;
   const logAction = jest.fn();
+  const checkPassword = jest.fn();
   let boss: UserDocument, target: UserDocument, bystander: UserDocument;
 
   const count = (model: string, filter: object) =>
@@ -112,12 +119,17 @@ describe('admin deletes a user', () => {
           { name: DismissedUpsolve.name, schema: DismissedUpsolveSchema },
           { name: Friendship.name, schema: FriendshipSchema },
           { name: FriendRequest.name, schema: FriendRequestSchema },
+          { name: DailySolve.name, schema: DailySolveSchema },
+          { name: Room.name, schema: RoomSchema },
         ]),
         TransactionsModule,
       ],
       providers: [
         AdminService,
-        { provide: AuthService, useValue: { setAccountLocked: jest.fn() } },
+        {
+          provide: AuthService,
+          useValue: { setAccountLocked: jest.fn(), checkPassword },
+        },
         {
           provide: PresenceService,
           useValue: { kick: jest.fn(), isOnline: () => false },
@@ -210,6 +222,75 @@ describe('admin deletes a user', () => {
       expect.objectContaining({ targetUsername: 'leaving' }),
       String(target._id),
     );
+  });
+
+  describe('a member deletes their own account', () => {
+    let member: UserDocument;
+    const roomOf = () =>
+      db.model(Room.name).collection.findOne({ code: 'LEAVING1' });
+
+    beforeAll(async () => {
+      member = await users.create({
+        username: 'Going_Away',
+        password: 'x',
+        isVerified: true,
+      });
+      await give(member._id);
+      await db.model(Room.name).collection.insertOne({
+        code: 'LEAVING1',
+        host: bystander._id,
+        status: 'running',
+        members: [
+          { user: member._id, joinedAt: 1, solved: [], tried: [] },
+          { user: bystander._id, joinedAt: 1, solved: [], tried: [] },
+        ],
+      });
+    });
+
+    it('refuses an admin, another username and a wrong password', async () => {
+      await expect(admin.deleteOwnAccount(boss, 'boss', 'x')).rejects.toThrow(
+        'Remove the admin role from this account before deleting it.',
+      );
+      await expect(
+        admin.deleteOwnAccount(member, 'staying', 'x'),
+      ).rejects.toThrow('That is not the username of this account.');
+      expect(checkPassword).not.toHaveBeenCalled();
+
+      checkPassword.mockRejectedValueOnce(
+        new BadRequestException('That password is not right.'),
+      );
+      await expect(
+        admin.deleteOwnAccount(member, 'going_away', 'wrong'),
+      ).rejects.toThrow('That password is not right.');
+      expect(await users.findById(member._id)).not.toBeNull();
+    });
+
+    it('removes the account, what it owns and its place in a running room', async () => {
+      await admin.deleteOwnAccount(member, ' going_away ', 'right');
+
+      expect(checkPassword).toHaveBeenLastCalledWith(member, 'right');
+      expect(await users.findById(member._id)).toBeNull();
+      for (const [model, [field]] of OWNED) {
+        expect([model, await count(model, { [field]: member._id })]).toEqual([
+          model,
+          0,
+        ]);
+        expect([model, await count(model, { [field]: bystander._id })]).toEqual(
+          [model, 1],
+        );
+      }
+      const [gone, stays] = (await roomOf())!.members;
+      expect(typeof gone.leftAt).toBe('number');
+      expect(stays.leftAt).toBeUndefined();
+      expect(logAction).toHaveBeenCalledWith(
+        'DELETE_ACCOUNT',
+        'User',
+        member._id,
+        'Going_Away',
+        {},
+        member._id,
+      );
+    });
   });
 
   it('never locks yourself, an admin, or a bad id', async () => {
