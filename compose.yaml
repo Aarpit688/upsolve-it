@@ -1,0 +1,32 @@
+# Runs the site on our server: one image, two containers. nginx on the host
+# owns ports 80 and 443 and forwards to 127.0.0.1:3010.
+name: upsolve-it
+services:
+  web:
+    image: upsolve-it
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ""
+        # Fixed at build time (the /api rewrite) and read again at run time.
+        API_INTERNAL_URL: http://api:3000
+      labels:
+        app: upsolve-it
+    command: node frontend/server.js
+    environment:
+      API_INTERNAL_URL: http://api:3000
+    ports: ["127.0.0.1:3010:3000"]
+    restart: unless-stopped
+
+  # Keep exactly one: login limits and the reminder timer live in its memory.
+  api:
+    image: upsolve-it
+    pull_policy: never
+    command: node backend/dist/main
+    env_file:
+      - path: .env.api
+        format: raw
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    restart: unless-stopped
