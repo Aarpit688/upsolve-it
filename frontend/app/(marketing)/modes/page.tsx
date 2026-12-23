@@ -27,7 +27,7 @@ const INCLUDED = [
   {
     icon: RefreshCw,
     title: "Live verdicts",
-    text: "Results arrive from your Codeforces submissions.",
+    text: "Results arrive from your submissions on the judge.",
   },
   {
     icon: ClipboardCheck,

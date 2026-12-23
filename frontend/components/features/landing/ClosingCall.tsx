@@ -16,7 +16,7 @@ export default function ClosingCall({ title }: { title: ReactNode }) {
             Start practicing for free <ArrowUpRight aria-hidden="true" />
           </Link>
           <span className="t-sm text-ink-muted">
-            Sign up with your Codeforces handle.
+            Connect your Codeforces or AtCoder handle.
           </span>
         </div>
       </div>

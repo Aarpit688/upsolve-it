@@ -24,8 +24,8 @@ const FACTS = [
 ];
 
 const QUEUE_POINTS = [
-  "Pulls what you attempted and missed in Codeforces contests, 90 days back.",
-  "One sync marks a problem solved as soon as Codeforces accepts it.",
+  "Pulls what you attempted and missed in Codeforces and AtCoder contests, 90 days back.",
+  "One sync marks a problem solved as soon as the judge accepts it.",
   "Dismiss a problem once and it never comes back.",
 ];
 
@@ -83,7 +83,7 @@ export default function Page() {
               </a>
             </div>
             <p className="t-sm t-muted">
-              Free to use. Sign up with your Codeforces handle.
+              Free to use. Connect your Codeforces or AtCoder handle.
             </p>
           </div>
           <div className="relative lg:col-span-5 lg:col-start-8">
