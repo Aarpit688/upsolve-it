@@ -93,9 +93,10 @@ function isHttpsUrl(value: string) {
 
 /**
  * What to keep from what someone typed or pasted into a link field: the
- * username out of a profile URL of that platform, a leading @ dropped, and
- * https:// put in front of a bare website address. Anything else is returned
- * trimmed, for linkError to judge.
+ * username out of a profile URL of that platform (percent-encoding undone), a
+ * leading @ dropped, and https:// put in front of a bare website address.
+ * Usernames come back in Unicode NFC form. Anything else is returned trimmed,
+ * for linkError to judge.
  */
 export function normalizeLink(key: LinkKey, raw: string): string {
   const value = raw.trim();
@@ -105,7 +106,23 @@ export function normalizeLink(key: LinkKey, raw: string): string {
       ? `https://${value}`
       : value;
   }
-  return (url.exec(value)?.[1] ?? value).replace(/^@/, "");
+  const match = url.exec(value)?.[1];
+  return (match ? decodeSegment(match) : value)
+    .replace(/^@/, "")
+    .normalize("NFC");
+}
+
+/**
+ * A username taken from a pasted URL, with percent-encoding undone
+ * (jos%C3%A9 -> josé). A malformed sequence is kept as it was, so linkError
+ * rejects it with its usual message instead of the field throwing.
+ */
+function decodeSegment(segment: string) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
 
 /** Why a normalized value cannot be saved, in words for the person typing; null when it can. */
