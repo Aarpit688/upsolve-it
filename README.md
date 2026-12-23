@@ -312,7 +312,7 @@ All API endpoints are served under `/api`, and interactive OpenAPI documentation
 | `/api/atcoder` | AtCoder problems for training sets and the caller's own AtCoder submissions |
 | `/api/contests` | Upcoming Codeforces and AtCoder rounds (public) |
 | `/api/reminders` | Weekly email subscription status, opt-in/out & signed link redemption (`POST /api/reminders/redeem`) |
-| `/api/users/me/*` | Streaks & consistency (`/streaks`), weak-topic analysis (`/weaknesses`) and profile editing (`PATCH /profile`) |
+| `/api/users/me/*` | Streaks & consistency (`/streaks`), weak-topic analysis (`/weaknesses`), profile editing (`PATCH /profile`) and deleting your own account (`POST /delete`) |
 | `/api/public-profile` | Public profile by handle (opt-in, verified handles only) and your own visibility setting |
 | `/api/announcements` | The announcements currently on show (`GET /current`) |
 | `/api/friends` | Friend requests lifecycle, friend list & friend statistics |

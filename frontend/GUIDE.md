@@ -205,10 +205,10 @@ Your public profile is off until you turn it on in Settings, under Privacy.
 ### Settings
 
 - **Profile.** Display name, bio, links, and your avatar: your Codeforces photo or a drawn one.
-- **Account.** Verify your Codeforces handle, add or confirm your account email, and change your password. You need your current password to set a new one.
+- **Account.** Verify your Codeforces handle, add, confirm or change your account email, and change your password. You need your current password to set a new one or to change your email. A new email gets a 6-digit code, and your old one stays until you type it.
 - **Email.** The weekly reminder.
 - **Privacy.** The public profile.
-- **Session.** Sign out on this device.
+- **Session.** Sign out on this device, or delete your account. Deleting needs your username and password, removes your sessions, queue, streaks, friends and profile, and cannot be undone.
 
 ## Help
 
