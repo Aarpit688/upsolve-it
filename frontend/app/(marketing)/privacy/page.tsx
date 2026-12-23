@@ -52,8 +52,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <>
             <B>Your account.</B> A username, your email address and a password
             you choose for this site. An account made before sign-up asked for
-            an email has none until you add one. The password is stored only as
-            a one-way hash, so nobody, including us, can read it.
+            an email may have none until you add one. The password is stored
+            only as a one-way hash, so nobody, including us, can read it.
           </>,
           <>
             <B>Your judge handles.</B> Your Codeforces handle, your AtCoder
@@ -140,8 +140,9 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
             online or when you last were.
           </>,
           <>
-            <B>People in a room with you.</B> Your name, avatar, rating and what
-            you solved in that room.
+            <B>People in a room with you.</B> Your display name or username,
+            your Codeforces handle, avatar, rating and what you solved in that
+            room.
           </>,
           <>
             <B>Everyone, only if you say so.</B> A public profile is off until
@@ -166,10 +167,11 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <p>
-          We use your account email for three things: the code that confirms the
-          address, the code that resets your password when you ask for one, and
-          the weekly reminder if you turn it on. Each code works for ten minutes
-          and is stored only as a one-way hash.
+          We send three kinds of email to your account address: the code that
+          confirms the address, the code that resets your password when you ask
+          for one, and the weekly reminder if you turn it on. You can also log
+          in with the address. Each code works for ten minutes and is stored
+          only as a one-way hash.
         </p>
         <p>
           The reminder is off until you switch it on. You get at most one

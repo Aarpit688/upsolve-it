@@ -141,7 +141,7 @@ export default function Page() {
           n={1}
           name="Train"
           title="Give it a real attempt."
-          text="Choose a mode, a level and the topics you want. You get a set of problems and a clock, and your verdicts come straight from Codeforces while you work."
+          text="Choose a mode, a level and the topics you want. You get a set of problems and a clock, and your verdicts come straight from the judge while you work."
           link={
             <Link href="/modes" className="u-btn u-btn--sm">
               See the five modes
@@ -219,7 +219,7 @@ export default function Page() {
           n={3}
           name="Upsolve"
           title="Nothing you missed gets lost."
-          text="Unsolved problems from your sessions and from your recent Codeforces contests land in one queue. If you like, one email a week lists what is still waiting."
+          text="Unsolved problems from your sessions and from your recent Codeforces and AtCoder contests land in one queue. If you like, one email a week lists what is still waiting."
           link={
             <Link href="/faq#upsolve-queue" className="u-btn u-btn--sm">
               How the queue is built
