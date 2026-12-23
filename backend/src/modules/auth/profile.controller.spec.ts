@@ -147,6 +147,10 @@ describe('PATCH /users/me/profile', () => {
     ['an encoded seed in glyphAvatar', { glyphAvatar: 'v1:%3Csvg%3E' }],
     ['a glyphAvatar that is not a picker value', { glyphAvatar: 'tourist' }],
     ['an overlong glyphAvatar', { glyphAvatar: `v1:${'a'.repeat(33)}` }],
+    ['a slash in a LinkedIn username', { links: { linkedin: 'a/b' } }],
+    ['a space in a LinkedIn username', { links: { linkedin: 'a b' } }],
+    ['markup in a LinkedIn username', { links: { linkedin: '<x>' } }],
+    ['a 2-character LinkedIn username', { links: { linkedin: 'ab' } }],
   ])('rejects %s and stores nothing', async (_name, body) => {
     await patch(body).expect(400);
     expect(findByIdAndUpdate).not.toHaveBeenCalled();
@@ -207,7 +211,17 @@ describe('PATCH /users/me/profile', () => {
       },
     });
   });
-
+  it('accepts a LinkedIn username with accented letters', async () => {
+    const res = await patch({
+      links: { linkedin: 'josé-garcía-123' },
+    }).expect(200);
+    expect(findByIdAndUpdate).toHaveBeenCalledWith(
+      caller._id,
+      { $set: { 'links.linkedin': 'josé-garcía-123' } },
+      { returnDocument: 'after' },
+    );
+    expect(res.body.user.links.linkedin).toBe('josé-garcía-123');
+  });
   it('clears a field sent as an empty string and leaves the rest alone', async () => {
     const res = await patch({
       bio: '   ',

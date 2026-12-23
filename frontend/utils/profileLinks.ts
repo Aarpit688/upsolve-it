@@ -35,8 +35,8 @@ export const PLATFORMS: ReadonlyArray<{
     placeholder: "your-name-1a2b3c",
     base: "https://www.linkedin.com/in/",
     url: profileUrl("linkedin\\.com", "in/"),
-    username: /^[A-Za-z0-9-]{3,100}$/,
-    allowed: "letters, digits and hyphens",
+    username: /^[\p{L}0-9-]{3,100}$/u,
+    allowed: "letters (including accented), digits and hyphens",
   },
   {
     key: "x",
@@ -133,7 +133,7 @@ export function profileLinkList(links?: Partial<ProfileLinks> | null) {
         key,
         label,
         username: base ? value : value.replace(/^https:\/\/|\/$/g, ""),
-        href: base ? base + value : value,
+        href: base ? base + encodeURIComponent(value) : value,
       },
     ];
   });
