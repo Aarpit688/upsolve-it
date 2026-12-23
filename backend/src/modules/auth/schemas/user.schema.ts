@@ -40,6 +40,14 @@ export class User {
   @Prop({ default: false })
   emailVerified!: boolean;
 
+  /**
+   * A new address a confirmed account asked to change to. `email` stays as it
+   * is, and goes on logging the account in, until this one's code is typed.
+   * It reserves nothing: another account can still confirm the same address.
+   */
+  @Prop({ type: String, default: null })
+  pendingEmail?: string | null;
+
   /** The emailed 6-digit code, hashed, with when it stops working and how often it was tried. */
   @Prop({ type: String, default: null, select: false })
   emailCodeHash?: string | null;

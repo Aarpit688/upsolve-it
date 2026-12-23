@@ -9,6 +9,7 @@ import {
 } from '../upsolve/schemas/upsolved-problem.schema';
 import { PresenceModule } from '../presence/presence.module';
 import { AdminController } from './admin.controller';
+import { AccountController } from './account.controller';
 import { AdminService } from './admin.service';
 import { AuditLogsModule } from '../audit-logs/audit-logs.module';
 import { TransactionsModule } from '../../common/database/transactions.module';
@@ -25,7 +26,7 @@ import { TransactionsModule } from '../../common/database/transactions.module';
       { name: UpsolvedProblem.name, schema: UpsolvedProblemSchema },
     ]),
   ],
-  controllers: [AdminController],
+  controllers: [AdminController, AccountController],
   providers: [AdminService],
   exports: [AdminService],
 })

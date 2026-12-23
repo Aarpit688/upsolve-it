@@ -52,8 +52,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           <>
             <B>Your account.</B> A username, your email address and a password
             you choose for this site. An account made before sign-up asked for
-            an email may have none until you add one. The password is stored
-            only as a one-way hash, so nobody, including us, can read it.
+            an email may have none until you add one. While you change your
+            email, the new address is kept beside the old one until you confirm
+            it or cancel. The password is stored only as a one-way hash, so
+            nobody, including us, can read it.
           </>,
           <>
             <B>Your judge handles.</B> Your Codeforces handle, your AtCoder
@@ -170,8 +172,10 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           We send three kinds of email to your account address: the code that
           confirms the address, the code that resets your password when you ask
           for one, and the weekly reminder if you turn it on. You can also log
-          in with the address. Each code works for ten minutes and is stored
-          only as a one-way hash.
+          in with the address. You can change it in Settings with your password:
+          the new address gets a code, and the old one gets one notice that it
+          was replaced. Each code works for ten minutes and is stored only as a
+          one-way hash.
         </p>
         <p>
           The reminder is off until you switch it on. You get at most one
@@ -270,6 +274,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <List
           items={[
             "Edit or clear your display name, bio, links and avatar in Settings.",
+            "Change your account email, with your password and a code sent to the new address.",
             "Switch your public profile on or off at any time.",
             "Turn the weekly reminder off at any time. Your account email stays, because you log in and reset your password with it.",
             "Delete a session from your history, or remove a problem from your queue.",
@@ -278,10 +283,19 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
           ]}
         />
         <p>
-          To delete your account and everything stored with it, or to ask what
-          we hold about you, write to us through the {contact}. There is no
-          delete button in the app yet, so we do it by hand.
+          You can delete your account in Settings, under Session, with your
+          username and password. That removes your account, sessions, upsolve
+          queue, daily solves, friends, sign-ins and profile at once, and it
+          cannot be undone.
         </p>
+        <p>
+          Two things stay after that. The audit log keeps its lines about the
+          account (sign-ins with their IP address, friend requests and the
+          deletion itself), so abuse can still be looked into. And a room you
+          trained in keeps your line, named &ldquo;Deleted account&rdquo;, until
+          the room is removed two days after it opened.
+        </p>
+        <p>To ask what we hold about you, write to us through the {contact}.</p>
       </>
     ),
   },

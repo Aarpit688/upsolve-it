@@ -309,7 +309,12 @@ export class RoomsService {
       const u = people.find((p) => p._id.equals(id));
       return {
         id: String(id),
-        name: u?.displayName || u?.username || u?.codeforcesHandle || '',
+        // nobody behind the id any more: the account was deleted
+        name:
+          u?.displayName ||
+          u?.username ||
+          u?.codeforcesHandle ||
+          'Deleted account',
         codeforcesHandle: u?.codeforcesHandle ?? '',
         avatar: u?.avatar ?? '',
         glyphAvatar: u?.glyphAvatar ?? '',

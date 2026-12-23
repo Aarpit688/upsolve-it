@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHead, Rank } from "@/components/ui/kit";
 import ChangePasswordDialog from "@/components/shared/ChangePasswordDialog";
+import DeleteAccountDialog from "@/components/shared/DeleteAccountDialog";
 import BrandIcon from "@/components/shared/BrandIcon";
 import UserAvatar from "@/components/shared/UserAvatar";
 import VerifyCodeforcesDialog from "@/components/shared/VerifyCodeforcesDialog";
@@ -99,7 +100,7 @@ export default function SettingsPage() {
             </Setting>
             <Setting
               title="Account email"
-              text="Lets you log in with your email and reset your password with a code. It is never shown to anyone."
+              text="Lets you log in with your email and reset your password with a code. It is never shown to anyone. Changing it needs your password and a code sent to the new address."
             >
               <AccountEmail />
             </Setting>
@@ -147,6 +148,14 @@ export default function SettingsPage() {
                 <LogOut />
                 Sign out
               </Button>
+            </Setting>
+            <Setting
+              title="Delete account"
+              text="Removes your account and what is stored with it, for good. You confirm with your username and password."
+            >
+              <div className="shrink-0">
+                <DeleteAccountDialog />
+              </div>
             </Setting>
           </section>
         </div>

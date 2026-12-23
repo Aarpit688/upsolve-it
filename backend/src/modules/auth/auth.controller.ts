@@ -12,9 +12,11 @@ import {
 import type { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
+import { clearAuthCookies } from './auth-cookies';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import {
+  ChangeEmailDto,
   ConnectAtcoderDto,
   ConnectCodeforcesDto,
   EmailCodeDto,
@@ -91,21 +93,11 @@ export class AuthController {
 
   @Post('logout')
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    const isProduction = this.config.get<string>('NODE_ENV') === 'production';
     const rawRefreshToken: unknown = req.cookies?.refreshToken;
     const refreshToken =
       typeof rawRefreshToken === 'string' ? rawRefreshToken : undefined;
     if (refreshToken) await this.auth.logout(refreshToken);
-    res.clearCookie('refreshToken', {
-      path: '/',
-      secure: isProduction,
-      sameSite: isProduction ? 'none' : 'lax',
-    });
-    res.clearCookie('accessToken', {
-      path: '/',
-      secure: isProduction,
-      sameSite: isProduction ? 'none' : 'lax',
-    });
+    clearAuthCookies(res, this.config);
     return { ok: true };
   }
 
@@ -153,6 +145,21 @@ export class AuthController {
   @UseGuards(AuthGuard)
   async setEmail(@CurrentUser() user: UserDocument, @Body() dto: EmailDto) {
     return await this.auth.setEmail(user, dto.email);
+  }
+
+  @Post('email/change')
+  @UseGuards(AuthGuard)
+  async changeEmail(
+    @CurrentUser() user: UserDocument,
+    @Body() dto: ChangeEmailDto,
+  ) {
+    return await this.auth.changeEmail(user, dto.email, dto.password);
+  }
+
+  @Post('email/change/cancel')
+  @UseGuards(AuthGuard)
+  async cancelEmailChange(@CurrentUser() user: UserDocument) {
+    return await this.auth.cancelEmailChange(user);
   }
 
   @Post('email/resend')

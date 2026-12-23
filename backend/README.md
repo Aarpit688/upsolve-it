@@ -34,7 +34,7 @@ Each folder in `src/modules/` is one module.
 | `reminders` | `/api/reminders` | The weekly upsolve email: status, on, off, and the links inside the emails. An hourly timer in the process sends it. |
 | `public-profile` | `/api/public-profile` | The opt-in public profile and its on/off setting. |
 | `announcements` | `/api/announcements`, `/api/admin/announcements` | The announcements on show, and their editing by admins. |
-| `admin` | `/api/admin` | Admin pages: platform stats, user list, roles, lock and unlock, sign-out, delete, Codeforces sync and the audit log. |
+| `admin` | `/api/admin`, `POST /api/users/me/delete` | Admin pages: platform stats, user list, roles, lock and unlock, sign-out, delete, Codeforces sync and the audit log. Also a member deleting their own account, with their username and password, because it uses the same deletion. |
 | `audit-logs` | none | Records admin and security events. They are read through `GET /api/admin/logs`. |
 | `user-stats` | none | Streaks, active days and the consistency score. Other modules use it. |
 | `health` | `/api/health` | Health check, plus `/ready` and `/live`. |
@@ -46,7 +46,7 @@ The route lists are in each module's `*.controller.ts`, and in Swagger.
 An account has its own username and email. A Codeforces or AtCoder handle is connected as the last step.
 
 1. `POST /api/auth/register` takes `username`, `email` and `password`. A 6-digit code is mailed to the address. It lasts 10 minutes.
-2. `POST /api/auth/email/confirm` takes the code. `POST /api/auth/email/resend` sends a new one. `POST /api/auth/email` changes the address while it is not confirmed yet.
+2. `POST /api/auth/email/confirm` takes the code. `POST /api/auth/email/resend` sends a new one. `POST /api/auth/email` changes the address while it is not confirmed yet. A confirmed address is changed with `POST /api/auth/email/change` (`email` and the current `password`): the new address gets the code, and the old one stays the account's email until `email/confirm` takes that code. `POST /api/auth/email/change/cancel` drops the change.
 3. `POST /api/auth/connect-codeforces` or `POST /api/auth/connect-atcoder` stores a handle.
 4. `POST /api/auth/generate-verification-code` gives a code that lasts 10 minutes. The user saves it in the **First name** field of their Codeforces profile, or the **Affiliation** field of their AtCoder profile.
 5. `POST /api/auth/verify-codeforces-profile` or `POST /api/auth/verify-atcoder-profile` reads the code back from the judge and marks the handle as verified.

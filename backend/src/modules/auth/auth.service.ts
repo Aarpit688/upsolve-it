@@ -36,7 +36,11 @@ import { fetchCodeforcesUserInfo } from '../../common/utils/codeforces-api';
 import { TransactionsService } from '../../common/database/transactions.module';
 import { mailConfigured, sendMail } from '../../common/utils/mail';
 import { readAtcoderProfile } from '../../common/utils/atcoder-profile';
-import { renderCodeEmail, type CodePurpose } from '../reminders/reminder-email';
+import {
+  renderCodeEmail,
+  renderEmailChangedNotice,
+  type CodePurpose,
+} from '../reminders/reminder-email';
 import {
   PasswordResetChallenge,
   PasswordResetChallengeDocument,
@@ -57,6 +61,15 @@ const refreshLimiter = new RateLimiterMemory({
 // Per-user failed-login throttle: 5 wrong within window → temporary block
 // (auto-clears after blockDuration). Not a permanent lock.
 const loginUserLimiter = new RateLimiterMemory({
+  points: 5,
+  duration: 900,
+  blockDuration: 900,
+});
+
+// Asking a signed-in account for its password again: five tries in fifteen
+// minutes, right or wrong. Its own count, so failed log-ins by a stranger
+// cannot use it up.
+const passwordCheckLimiter = new RateLimiterMemory({
   points: 5,
   duration: 900,
   blockDuration: 900,
@@ -114,6 +127,7 @@ function toPublicUser(user: any) {
     username: user.username ?? user.codeforcesHandle,
     email: user.email ?? null,
     emailVerified: user.emailVerified === true,
+    pendingEmail: user.pendingEmail ?? null,
     codeforcesHandle: user.codeforcesHandle,
     rating: user.rating,
     avatar: user.avatar,
@@ -341,9 +355,32 @@ export class AuthService implements OnModuleInit {
     }
   }
 
+  /**
+   * The account's own password, asked for again before something that cannot
+   * be taken back. Every try is counted before it is looked at, so once the
+   * tries are used up even the right password is refused: a stolen session
+   * cannot be used to guess it.
+   */
+  async checkPassword(user: UserDocument, password: string) {
+    const id = String(user._id);
+    const limit = await this.rateLimit(id, passwordCheckLimiter);
+    if (!limit.success) {
+      throw new HttpException(
+        'Too many tries. Wait a few minutes, then try again.',
+        429,
+      );
+    }
+    if (!(await bcrypt.compare(password, user.password))) {
+      throw new BadRequestException('That password is not right.');
+    }
+    await passwordCheckLimiter.delete(id);
+  }
+
   /** Stores a fresh 6-digit code for the account, hashed, and mails it. */
   private async sendEmailCode(user: UserDocument) {
-    if (!user.email) throw new BadRequestException('Add an email first.');
+    // A change in progress: the code goes to the address being proven.
+    const to = user.pendingEmail ?? user.email;
+    if (!to) throw new BadRequestException('Add an email first.');
     const code = String(crypto.randomInt(1_000_000)).padStart(6, '0');
     await this.userModel.updateOne(
       { _id: user._id },
@@ -358,7 +395,7 @@ export class AuthService implements OnModuleInit {
     // A member who has proven a judge is adding the address in Settings;
     // anyone else is still signing up.
     const member = user.isVerified || user.atcoderVerified;
-    await this.mailCode(user, user.email, code, member ? 'settings' : 'signup');
+    await this.mailCode(user, to, code, member ? 'settings' : 'signup');
   }
 
   private async mailCode(
@@ -408,20 +445,21 @@ export class AuthService implements OnModuleInit {
   }
 
   async resendEmailCode(user: UserDocument) {
-    if (user.emailVerified)
+    if (user.emailVerified && !user.pendingEmail)
       throw new BadRequestException('Your email is already confirmed.');
     await this.requestEmailCode(user);
     return { user: toPublicUser(user) };
   }
 
   /**
-   * Sets the address to confirm and mails its code.
-   * ponytail: only while no address is confirmed. Changing a confirmed one
-   * needs the password again, which comes with reset-by-email.
+   * Sets the address to confirm and mails its code, while no address is
+   * confirmed yet. A confirmed one is changed with `changeEmail`.
    */
   async setEmail(user: UserDocument, email: string) {
     if (user.emailVerified) {
-      throw new BadRequestException('Your email is already confirmed.');
+      throw new BadRequestException(
+        'Your email is already confirmed. Change it with your password.',
+      );
     }
     const address = email.trim().toLowerCase();
     await this.assertEmailFree(address, String(user._id));
@@ -435,6 +473,65 @@ export class AuthService implements OnModuleInit {
     return { user: toPublicUser(updated) };
   }
 
+  /**
+   * Starts changing a confirmed address: the new one is kept aside and mailed
+   * a code, and the old one stays the account's email until that code is
+   * typed. A mistyped address therefore costs nothing.
+   */
+  async changeEmail(user: UserDocument, email: string, password: string) {
+    if (!user.email || !user.emailVerified) {
+      throw new BadRequestException('Confirm your current email first.');
+    }
+    await this.checkPassword(user, password);
+    const address = email.trim().toLowerCase();
+    if (address === user.email) {
+      throw new BadRequestException('That is already your email.');
+    }
+    // The one-a-minute limit comes before the lookup, so this cannot be used
+    // to ask quickly which addresses have accounts.
+    const limit = await this.rateLimit(String(user._id), emailCodeLimiter);
+    if (!limit.success) {
+      throw new HttpException(
+        `Wait ${limit.remainingSeconds} seconds before asking for another code.`,
+        429,
+      );
+    }
+    await this.assertEmailFree(address, String(user._id));
+    const updated = await this.userModel.findByIdAndUpdate(
+      user._id,
+      { $set: { pendingEmail: address } },
+      { returnDocument: 'after' },
+    );
+    if (!updated) throw new UnauthorizedException('Unauthorized');
+    try {
+      await this.sendEmailCode(updated);
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      this.logger.error(`No confirmation email for ${user.username}`, err);
+      throw new ServiceUnavailableException(
+        'We could not send the email. Try again in a minute.',
+      );
+    }
+    return { user: toPublicUser(updated) };
+  }
+
+  /** Drops a change that was not confirmed; its code stops working. */
+  async cancelEmailChange(user: UserDocument) {
+    const updated = await this.userModel.findOneAndUpdate(
+      { _id: user._id, pendingEmail: { $type: 'string' } },
+      {
+        $set: {
+          pendingEmail: null,
+          emailCodeHash: null,
+          emailCodeExpiry: null,
+          emailCodeTries: 0,
+        },
+      },
+      { returnDocument: 'after' },
+    );
+    return { user: toPublicUser(updated ?? user) };
+  }
+
   async confirmEmail(userId: string, code: string) {
     // Every attempt uses one of the tries, right or wrong, in one step, so
     // parallel guesses cannot get past the limit.
@@ -442,7 +539,11 @@ export class AuthService implements OnModuleInit {
       .findOneAndUpdate(
         {
           _id: userId,
-          emailVerified: { $ne: true },
+          // a first address to confirm, or a change waiting for its code
+          $or: [
+            { emailVerified: { $ne: true } },
+            { pendingEmail: { $type: 'string' } },
+          ],
           emailCodeExpiry: { $gt: Date.now() },
           emailCodeTries: { $lt: EMAIL_CODE_TRIES },
         },
@@ -461,10 +562,16 @@ export class AuthService implements OnModuleInit {
       );
     }
     try {
+      // A change swaps the address in the same step that confirms it.
+      const previous = user.pendingEmail ? user.email : undefined;
       const updated = await this.userModel.findByIdAndUpdate(
         userId,
         {
           $set: {
+            ...(user.pendingEmail && {
+              email: user.pendingEmail,
+              pendingEmail: null,
+            }),
             emailVerified: true,
             emailCodeHash: null,
             emailCodeExpiry: null,
@@ -473,6 +580,7 @@ export class AuthService implements OnModuleInit {
         },
         { returnDocument: 'after' },
       );
+      if (previous) await this.afterEmailChange(user, previous);
       return { user: toPublicUser(updated) };
     } catch (err) {
       if (isDuplicateKey(err)) {
@@ -482,6 +590,33 @@ export class AuthService implements OnModuleInit {
       }
       throw err;
     }
+  }
+
+  /**
+   * Once the address has changed: a reset code already mailed to the old one
+   * stops working, and the old one is told, in case its owner did not ask.
+   */
+  private async afterEmailChange(user: UserDocument, previous: string) {
+    await this.resetChallengeModel.deleteMany({ userId: user._id });
+    await this.auditLogs.logAction(
+      'EMAIL_CHANGED',
+      'User',
+      user._id,
+      user.username || user.codeforcesHandle,
+      {},
+      user._id,
+    );
+    if (!mailConfigured(this.config)) return;
+    await sendMail(
+      this.config,
+      previous,
+      renderEmailChangedNotice(
+        user.username,
+        this.config.get<string>('APP_URL') ?? '',
+      ),
+    ).catch((err) =>
+      this.logger.error(`No change notice for ${user.username}`, err),
+    );
   }
 
   /**

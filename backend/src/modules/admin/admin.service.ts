@@ -34,6 +34,8 @@ import { Friendship } from '../friends/schemas/friendship.schema';
 import { FriendRequest } from '../friends/schemas/friend-request.schema';
 import { RefreshToken } from '../auth/schemas/refresh-token.schema';
 import { PasswordResetChallenge } from '../auth/schemas/password-reset-challenge.schema';
+import { DailySolve } from '../daily/daily.schema';
+import { Room } from '../rooms/schemas/room.schema';
 import { averageEffectiveProblemRatingForSession } from '../trainings/utils/session-performance';
 import { getRankFromRating } from '../../common/utils/rating';
 import { fetchCodeforcesUserInfo } from '../../common/utils/codeforces-api';
@@ -56,6 +58,7 @@ const OWNED_BY_USER: [model: string, filter: (id: Types.ObjectId) => object][] =
     [FriendRequest.name, (id) => ({ $or: [{ fromUser: id }, { toUser: id }] })],
     [RefreshToken.name, (id) => ({ userId: id })],
     [PasswordResetChallenge.name, (id) => ({ userId: id })],
+    [DailySolve.name, (id) => ({ user: id })],
   ];
 
 /** What the audit trail calls the admin who acted. */
@@ -983,21 +986,7 @@ export class AdminService {
       );
     }
 
-    await this.transactions.run(async () => {
-      for (const [model, owned] of OWNED_BY_USER)
-        await this.connection.model(model).deleteMany(owned(id));
-      // Checked again inside the transaction: made an admin a moment ago
-      // means not deleted.
-      const { deletedCount } = await this.userModel.deleteOne({
-        _id: id,
-        role: { $ne: 'admin' },
-      });
-      if (!deletedCount)
-        throw new ForbiddenException('That account can no longer be deleted.');
-    });
-    this.statsCache.clear();
-
-    this.presence.kick(targetUserId);
+    await this.removeAccount(id);
     await this.auditLogs.logAction(
       'DELETE_USER',
       'User',
@@ -1011,5 +1000,67 @@ export class AdminService {
       targetUserId,
     );
     return { message: 'User deleted' };
+  }
+
+  /**
+   * A member deletes their own account. The username and the password are
+   * both typed again: one shows they mean this account, the other that it is
+   * them. An admin gives up the role first, as when another admin deletes them.
+   */
+  async deleteOwnAccount(
+    user: UserDocument,
+    username: string,
+    password: string,
+  ) {
+    if (user.role === 'admin') {
+      throw new ForbiddenException(
+        'Remove the admin role from this account before deleting it.',
+      );
+    }
+    if (username.trim().toLowerCase() !== nameOf(user).toLowerCase()) {
+      throw new BadRequestException(
+        'That is not the username of this account.',
+      );
+    }
+    await this.auth.checkPassword(user, password);
+    await this.removeAccount(user._id);
+    await this.auditLogs.logAction(
+      'DELETE_ACCOUNT',
+      'User',
+      user._id,
+      nameOf(user),
+      {},
+      user._id,
+    );
+    return { message: 'Account deleted' };
+  }
+
+  /**
+   * Deletes an account with everything in `OWNED_BY_USER`, in one transaction,
+   * and ends its live connections. Never an admin's account.
+   */
+  private async removeAccount(id: Types.ObjectId) {
+    await this.transactions.run(async () => {
+      for (const [model, owned] of OWNED_BY_USER)
+        await this.connection.model(model).deleteMany(owned(id));
+      // In a running room they count as having left, so they hold no vote
+      // back. Rooms are gone two days after they open, with what is left.
+      await this.connection
+        .model(Room.name)
+        .updateMany(
+          { members: { $elemMatch: { user: id, leftAt: null } } },
+          { $set: { 'members.$.leftAt': Date.now() } },
+        );
+      // Checked again inside the transaction: made an admin a moment ago
+      // means not deleted.
+      const { deletedCount } = await this.userModel.deleteOne({
+        _id: id,
+        role: { $ne: 'admin' },
+      });
+      if (!deletedCount)
+        throw new ForbiddenException('That account can no longer be deleted.');
+    });
+    this.statsCache.clear();
+    this.presence.kick(String(id));
   }
 }
