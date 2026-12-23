@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
+  Download,
   ExternalLink,
   NotebookPen,
   RotateCcw,
@@ -20,6 +21,7 @@ import {
   isResolveDue,
   judgeOf,
   problemId,
+  shortId,
   type UpsolveProblem,
 } from "@/types/UpsolveProblem";
 import {
@@ -31,6 +33,7 @@ import {
   sortRounds,
   type QueueFilters,
 } from "./filters";
+import { exportQueueCsv } from "./exportCsv";
 import NoteEditor from "./NoteEditor";
 import { ActiveFilters, QueueFilterButton } from "./QueueFilter";
 import { buildRounds, contestOf, type Round } from "./rounds";
@@ -52,6 +55,12 @@ type Filter = (typeof FILTERS)[number]["key"];
 
 const PAGE = 12;
 
+/** The rows a round panel lists: open and due problems, or all of them. */
+const rowsOf = (round: Round, showSolved: boolean) =>
+  round.problems.filter(
+    ({ problem }) => showSolved || !problem.solvedTime || isResolveDue(problem),
+  );
+
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 /** "Yesterday", "3 days ago", "2 months ago". Empty when the date is unknown. */
 function ago(when: number) {
@@ -63,12 +72,6 @@ function ago(when: number) {
       : relative.format(-Math.round(days / 30), "month");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
-
-/** "1996D" on Codeforces, "ABC300 E" on AtCoder. */
-const shortId = (p: UpsolveProblem) =>
-  judgeOf(p) === "atcoder"
-    ? `${String(p.contestId).toUpperCase()} ${p.index}`
-    : `${p.contestId}${p.index}`;
 
 function ProblemRow({
   slot,
@@ -238,9 +241,7 @@ function RoundPanel({
         : `${round.waiting} left to upsolve`,
     round.resolving > 0 && `${round.resolving} to re-solve`,
   ].filter(Boolean);
-  const rows = round.problems.filter(
-    ({ problem }) => showSolved || !problem.solvedTime || isResolveDue(problem),
-  );
+  const rows = rowsOf(round, showSolved);
 
   return (
     <section
@@ -368,6 +369,10 @@ export default function UpsolveRounds({
     cleared: rounds.filter((r) => r.waiting === 0 && r.resolving === 0),
   };
   const shown = lists[filter].slice(0, limit);
+  // Every problem the current view lists, on all of its pages, in page order.
+  const exported = lists[filter].flatMap((round) =>
+    rowsOf(round, filter === "cleared").map(({ problem }) => problem),
+  );
 
   const total = rounds.reduce((n, r) => n + r.problems.length, 0);
   const waiting = rounds.reduce((n, r) => n + r.waiting, 0);
@@ -451,6 +456,15 @@ export default function UpsolveRounds({
             tags={tags}
             contests={contests}
           />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={exported.length === 0}
+            onClick={() => exportQueueCsv(exported)}
+          >
+            <Download aria-hidden="true" />
+            Export CSV
+          </Button>
         </div>
       </div>
 
