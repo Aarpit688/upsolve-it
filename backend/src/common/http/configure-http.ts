@@ -16,9 +16,7 @@ import { HttpExceptionFilter } from '../filters/http-exception.filter';
 export function allowedOrigins(config: ConfigService): Set<string> {
   const development = config.get<string>('NODE_ENV') !== 'production';
   const origins = new Set([
-    'https://upsolve-iit.vercel.app',
     'https://upsolve-it.hnuicpc.tech',
-    'https://upsolve-it-backend.fly.dev',
     'https://mohamediibrahim.dev',
     'https://www.mohamediibrahim.dev',
     ...(development

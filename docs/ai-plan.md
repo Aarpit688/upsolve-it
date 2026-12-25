@@ -85,7 +85,7 @@ A paid model has no daily ceiling and is stronger on hard problems. If the free 
 - **Wrong hints.** A free model is weaker on hard problems, and a wrong hint is worse than none. Test the model on about 20 problems you know well before switching it on. A "Report this hint" link that removes a stored hint is an open decision below.
 - **Untrusted input.** The statement comes from a judge and the code comes from a user. Show the model's answer as plain text, never as HTML.
 - **Cost.** The site-wide daily ceiling is the kill switch.
-- **The API key.** It is set by the owner as a Fly secret and in `backend/.env`. It is never committed.
+- **The API key.** It is set by the owner in `.env.api` on the server and in `backend/.env`. It is never committed.
 
 ## Open decisions
 

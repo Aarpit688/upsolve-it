@@ -265,7 +265,7 @@ export class RateLimiterGuard implements CanActivate {
       },
     };
 
-    // Health endpoints are hit frequently by Fly.io / Docker health checkers;
+    // Health endpoints are hit frequently by the deploy script and uptime checks;
     // exempt them from rate limiting so probes never get 429'd.
     if (controller.name === 'HealthController') {
       return null;

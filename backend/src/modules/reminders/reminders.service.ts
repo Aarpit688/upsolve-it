@@ -48,7 +48,7 @@ export class RemindersService implements OnModuleInit, OnModuleDestroy {
     void this.adoptReminderAddresses().catch((err) =>
       this.logger.error('Could not move reminder addresses', err),
     );
-    // ponytail: in-process hourly timer, needs one always-on machine (Fly).
+    // ponytail: in-process hourly timer, needs exactly one always-on API process.
     // Move to a scheduled job if the API ever runs serverless-only.
     if (this.config.get('NODE_ENV') === 'test' || !this.mailConfigured())
       return;
