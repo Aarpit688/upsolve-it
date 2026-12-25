@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
-import { codeforcesImageUrl } from "@/lib/profile-image";
+import { trustedImageUrl } from "@/lib/profile-image";
 import { fetchProfileImage } from "@/lib/profile-image-fetch";
 
 export const runtime = "nodejs";
@@ -19,7 +19,7 @@ const cachedImage = unstable_cache(
 );
 
 export async function GET(request: NextRequest) {
-  const url = codeforcesImageUrl(request.nextUrl.searchParams.get("url") ?? "");
+  const url = trustedImageUrl(request.nextUrl.searchParams.get("url") ?? "");
   if (!url)
     return new NextResponse(null, {
       status: 400,

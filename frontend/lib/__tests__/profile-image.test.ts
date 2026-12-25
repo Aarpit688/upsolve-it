@@ -1,4 +1,4 @@
-import { codeforcesImageUrl, profileImageSrc } from "../profile-image";
+import { trustedImageUrl, profileImageSrc } from "../profile-image";
 import { fetchProfileImage } from "../profile-image-fetch";
 
 const image = "https://userpic.codeforces.org/422/avatar/2b5dbe87f0d859a2.jpg";
@@ -35,7 +35,7 @@ function upstream(
   } as unknown as Response;
 }
 it("canonicalizes only trusted Codeforces image URLs", () => {
-  expect(codeforcesImageUrl(image.replace("https:", "http:"))).toBe(image);
+  expect(trustedImageUrl(image.replace("https:", "http:"))).toBe(image);
   expect(profileImageSrc(image)).toBe(
     "/api/profile-image?url=" + encodeURIComponent(image),
   );
@@ -52,7 +52,21 @@ it("canonicalizes only trusted Codeforces image URLs", () => {
     "https://userpic.codeforces.org/422/avatar/a.svg",
     "file:///etc/passwd",
   ])
-    expect(codeforcesImageUrl(value)).toBeNull();
+    expect(trustedImageUrl(value)).toBeNull();
+});
+it("accepts GitHub photos by account number only, at one size", () => {
+  const photo = "https://avatars.githubusercontent.com/u/583231?s=160";
+  expect(
+    trustedImageUrl("https://avatars.githubusercontent.com/u/583231?v=4"),
+  ).toBe(photo);
+  expect(trustedImageUrl(photo)).toBe(photo);
+  for (const value of [
+    "https://avatars.githubusercontent.com/in/583231",
+    "https://avatars.githubusercontent.com/u/583231/../../x",
+    "https://avatars.githubusercontent.com.evil.example/u/583231",
+    "https://github.com/octocat.png",
+  ])
+    expect(trustedImageUrl(value)).toBeNull();
 });
 it("fetches verified image bytes without cookies or redirects", async () => {
   const fetcher = jest.fn(

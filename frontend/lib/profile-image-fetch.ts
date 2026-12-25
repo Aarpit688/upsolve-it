@@ -1,4 +1,4 @@
-import { codeforcesImageUrl } from "./profile-image";
+import { trustedImageUrl } from "./profile-image";
 
 const MAX_BYTES = 1024 * 1024;
 const types = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
@@ -22,7 +22,7 @@ export async function fetchProfileImage(
   value: string,
   fetcher: typeof fetch = fetch,
 ) {
-  const url = codeforcesImageUrl(value);
+  const url = trustedImageUrl(value);
   if (!url) throw new Error("Unsupported profile image");
   const response = await fetcher(url, {
     redirect: "error",
