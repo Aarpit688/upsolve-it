@@ -1,8 +1,14 @@
 import type { ReactNode } from "react";
+import Contributors from "@/components/features/landing/Contributors";
 import DocPage from "@/components/features/landing/DocPage";
+import { fetchContributors } from "@/lib/contributors";
 import { publicPageMetadata } from "@/lib/seo";
 
 export const metadata = publicPageMetadata("/about");
+
+// The list itself is kept for a day. An hour here means a page built while
+// GitHub was unreachable gets its contributors back soon.
+export const revalidate = 3600;
 
 const REPO = "https://github.com/Mohamediibra7im/upsolve-it";
 
@@ -11,6 +17,25 @@ function Out({ href, children }: { href: string; children: ReactNode }) {
     <a href={href} target="_blank" rel="noopener noreferrer" className="t-link">
       {children}
     </a>
+  );
+}
+
+async function Thanks() {
+  const people = await fetchContributors();
+  return (
+    <>
+      <p>
+        Thank you to the people who gave their time to make Upsolve It better.
+      </p>
+      {people ? (
+        <Contributors people={people} />
+      ) : (
+        <p>
+          The list did not load. You can see{" "}
+          <Out href={`${REPO}/graphs/contributors`}>everyone on GitHub</Out>.
+        </p>
+      )}
+    </>
   );
 }
 
@@ -44,6 +69,11 @@ const SECTIONS = [
         competitive programming community.
       </p>
     ),
+  },
+  {
+    id: "contributors",
+    title: "Contributors",
+    body: <Thanks />,
   },
   {
     id: "free-and-open",
