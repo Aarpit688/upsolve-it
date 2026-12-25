@@ -24,6 +24,7 @@ const community = [
 const columns = {
   More: [
     { label: "About", href: "/about" },
+    { label: "Contributors", href: "/about#contributors" },
     { label: "Contact", href: "/contact" },
     { label: "Report a bug", href: `${REPO}/issues` },
     { label: "Privacy", href: "/privacy" },

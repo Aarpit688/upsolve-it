@@ -390,6 +390,16 @@ Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING
 
 ---
 
+## Contributors
+
+Thank you to the people who gave their time to make Upsolve It better:
+
+[Arpit Agarwal](https://github.com/Aarpit688), [Brian Dicky](https://github.com/briandicky09), [Hosam Zakaria](https://github.com/hosam-zakaria) and [Pesres Kabo](https://github.com/2389400626lh-ops).
+
+Everyone with a merged pull request appears on the [About page](https://upsolve-it.hnuicpc.tech/about#contributors) with what they made. The page reads it from GitHub once a day.
+
+---
+
 ## Community & Credits
 
 Built under the **[HNU - FCSIT ICPC Community](https://hnuicpc.tech)** by **[Mohamed Ibrahim](https://mohamediibrahim.dev/)**.
