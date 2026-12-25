@@ -3,38 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ArrowUpRight,
-  LayoutDashboard,
-  Menu,
-  RefreshCw,
-  Settings,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import ClientOnly from "@/components/shared/ClientOnly";
-import UserAvatar from "@/components/shared/UserAvatar";
-import { Rank } from "@/components/ui/kit";
 import { useToast } from "@/components/providers/Toast";
 import { useUser } from "@/hooks/auth";
 import { useUpsolvedProblems } from "@/hooks/data";
 import useDaily from "@/hooks/data/useDaily";
 import { useFriendRequests } from "@/hooks/social";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { cn } from "@/lib/utils";
-import { SITE_URL } from "@/lib/seo";
 import AccountMenu from "./AccountMenu";
 import DailyStreak from "./DailyStreak";
 import Brand from "./Brand";
+import MobileMenu from "./MobileMenu";
 import { guestLinks } from "./publicLinks";
 
 const memberLinks = [
-  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/training", label: "Training" },
   { href: "/upsolve", label: "Upsolve" },
   { href: "/statistics", label: "Statistics" },
@@ -66,7 +49,6 @@ export default function NavBar({
   app?: boolean;
 }) {
   const pathname = usePathname() ?? "";
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const { user, logout, syncProfile } = useUser();
   const { toast } = useToast();
@@ -129,17 +111,19 @@ export default function NavBar({
             <ClientOnly>
               {user && !admin && <DailyStreak />}
               {user ? (
-                <AccountMenu
-                  user={user}
-                  pathname={pathname}
-                  admin={admin}
-                  loading={queueLoading}
-                  waiting={waiting}
-                  daily={daily}
-                  syncing={isSyncing}
-                  onSync={sync}
-                  onLogout={() => logout()}
-                />
+                <div className="hidden xl:block">
+                  <AccountMenu
+                    user={user}
+                    pathname={pathname}
+                    admin={admin}
+                    loading={queueLoading}
+                    waiting={waiting}
+                    daily={daily}
+                    syncing={isSyncing}
+                    onSync={sync}
+                    onLogout={() => logout()}
+                  />
+                </div>
               ) : (
                 <>
                   <Link
@@ -155,153 +139,18 @@ export default function NavBar({
               )}
             </ClientOnly>
 
-            <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-              <SheetTrigger asChild>
-                <button
-                  aria-label="Open navigation"
-                  className="u-btn u-btn--icon xl:hidden"
-                >
-                  <Menu />
-                </button>
-              </SheetTrigger>
-              <SheetContent
-                side="right"
-                className="flex h-dvh w-full flex-col gap-0 border-line bg-ground p-0 sm:w-[380px]"
-              >
-                <SheetHeader className="h-16 shrink-0 justify-center space-y-0 border-b border-line px-5 text-left">
-                  <SheetTitle className="sr-only">Menu</SheetTitle>
-                  <SheetDescription className="sr-only">
-                    Navigate Upsolve It and manage your account.
-                  </SheetDescription>
-                  <Brand />
-                </SheetHeader>
-
-                <div className="flex-1 overflow-y-auto">
-                  {user && (
-                    <Link
-                      href="/profile"
-                      onClick={() => setIsMenuOpen(false)}
-                      className="flex items-center gap-3 border-b border-line bg-surface px-5 py-4"
-                    >
-                      <UserAvatar {...user} size={40} />
-                      <span className="min-w-0 flex-1 leading-5">
-                        <b className="block truncate">
-                          {user.username ?? user.codeforcesHandle}
-                        </b>
-                        <Rank
-                          rating={user.rating}
-                          showRating
-                          className="t-sm"
-                        />
-                      </span>
-                      <span className="t-eyebrow">Profile</span>
-                    </Link>
-                  )}
-
-                  <p className="t-eyebrow px-5 pb-2 pt-6">
-                    {admin
-                      ? "Admin"
-                      : app && user
-                        ? "Your training"
-                        : "Explore"}
-                  </p>
-                  <nav aria-label="Mobile navigation">
-                    {links.map((link, i) => {
-                      const active = current === link.href;
-                      return (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          aria-current={active ? "page" : undefined}
-                          onClick={() => setIsMenuOpen(false)}
-                          className={cn(
-                            "flex items-center gap-4 border-b border-line px-5 py-3 first:border-t",
-                            active ? "bg-surface text-ink" : "text-ink-muted",
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "t-num grid size-8 shrink-0 place-items-center rounded-sm text-xs font-semibold",
-                              active
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-surface-sunk",
-                            )}
-                          >
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="t-h2 min-w-0 flex-1 truncate">
-                            {link.label}
-                          </span>
-                          {link.href === "/friends" && count}
-                          <ArrowUpRight
-                            className="size-4 shrink-0 text-ink-faint"
-                            aria-hidden="true"
-                          />
-                        </Link>
-                      );
-                    })}
-                  </nav>
-                </div>
-
-                <div className="grid shrink-0 gap-3 border-t border-line p-5">
-                  <div className="grid grid-cols-2 gap-2">
-                    {!user ? (
-                      <>
-                        <Link
-                          href="/login"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="u-btn"
-                        >
-                          Log in
-                        </Link>
-                        <Link
-                          href="/signup"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="u-btn u-btn--primary"
-                        >
-                          Get started
-                        </Link>
-                      </>
-                    ) : (
-                      <>
-                        <Link
-                          href="/settings"
-                          onClick={() => setIsMenuOpen(false)}
-                          className="u-btn"
-                        >
-                          <Settings />
-                          Settings
-                        </Link>
-                        {app || admin ? (
-                          <button
-                            onClick={sync}
-                            disabled={isSyncing}
-                            className="u-btn"
-                          >
-                            <RefreshCw
-                              className={cn(isSyncing && "animate-spin")}
-                            />
-                            {isSyncing ? "Syncing…" : "Sync profile"}
-                          </button>
-                        ) : (
-                          <Link
-                            href="/dashboard"
-                            onClick={() => setIsMenuOpen(false)}
-                            className="u-btn u-btn--primary"
-                          >
-                            <LayoutDashboard />
-                            Dashboard
-                          </Link>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  <p className="t-eyebrow text-center">
-                    {new URL(SITE_URL).hostname}
-                  </p>
-                </div>
-              </SheetContent>
-            </Sheet>
+            <MobileMenu
+              user={user}
+              title={admin ? "Admin" : app && user ? "Your training" : "Pages"}
+              links={links}
+              current={current}
+              pathname={pathname}
+              waiting={waiting}
+              requests={requests}
+              syncing={isSyncing}
+              onSync={sync}
+              onLogout={() => logout()}
+            />
           </div>
         </div>
       </header>

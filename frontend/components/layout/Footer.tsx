@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Globe } from "lucide-react";
 import BrandIcon from "@/components/shared/BrandIcon";
 import Brand from "./Brand";
+import FooterAccount from "./FooterAccount";
 import FooterContest from "./FooterContest";
 import { guestLinks } from "./publicLinks";
 
@@ -21,11 +22,6 @@ const community = [
   },
 ] as const;
 const columns = {
-  Account: [
-    { label: "Log in", href: "/login" },
-    { label: "Create an account", href: "/signup" },
-    { label: "Reset password", href: "/reset-password" },
-  ],
   More: [
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
@@ -83,6 +79,7 @@ export default function Footer() {
                 ))}
               </ul>
             </nav>
+            <FooterAccount />
             {Object.entries(columns).map(([title, links]) => (
               <nav key={title} aria-label={title}>
                 <h2>{title}</h2>

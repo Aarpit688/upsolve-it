@@ -39,7 +39,8 @@ type Props = {
 
 /**
  * The account menu hangs from its trigger like an opened tab: same surface,
- * same border, no gap. Volt is only an accent inside it.
+ * same border, no gap. Volt is only an accent inside it. Wide screens only:
+ * narrower ones have MobileMenu.
  */
 export default function AccountMenu(p: Props) {
   const name = p.user.username ?? p.user.codeforcesHandle;
@@ -140,7 +141,7 @@ export default function AccountMenu(p: Props) {
           <UserAvatar {...p.user} size={32} />
           {/* the name carries the rank: its colour, and its title for the words */}
           <b
-            className="u-acct-name hidden max-w-32 truncate md:block"
+            className="u-acct-name block max-w-32 truncate"
             data-rank={rankKey(p.user.rating)}
             title={
               p.user.rating
@@ -155,13 +156,7 @@ export default function AccountMenu(p: Props) {
           </svg>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        sideOffset={0}
-        // on a phone the menu is a sheet as wide as the screen: keep it off the edges
-        collisionPadding={12}
-        className="u-acct"
-      >
+      <DropdownMenuContent align="end" sideOffset={0} className="u-acct">
         {/* The last seven days, then the list. */}
         <div className="border-b border-line px-3.5 pb-3 pt-3.5">
           <div className="flex items-baseline justify-between">

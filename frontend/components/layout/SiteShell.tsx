@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import NavBar from "./NavBar";
 import Footer from "./Footer";
 import AnnouncementPopup from "@/components/shared/AnnouncementPopup";
@@ -18,7 +18,6 @@ export default function SiteShell({
   return (
     <>
       <NavBar admin={admin} app={app} />
-      <AnnouncementPopup />
       <main
         id="main-content"
         className={cn(
@@ -30,6 +29,12 @@ export default function SiteShell({
         {children}
       </main>
       <Footer />
+      {/* The boundary makes React take the pop-up over with the page above it,
+          not with the shell. An open dialog marks the page behind it as hidden,
+          and on a page React has yet to take over that is a mismatch. */}
+      <Suspense>
+        <AnnouncementPopup />
+      </Suspense>
     </>
   );
 }

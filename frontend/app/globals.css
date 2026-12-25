@@ -736,6 +736,386 @@
     box-shadow: inset 2px 0 0 var(--failed);
   }
 
+  /* The menu of narrow screens (MobileMenu): a sheet from the bottom edge,
+     pages as tiles under the thumb, the account below them. From 768px, and
+     on a phone held sideways, the same parts make a drawer on the right edge
+     (at the end of this block). */
+  .u-mobile {
+    --away: translateY(100%);
+    display: grid;
+    grid-template:
+      "grip grip" auto
+      "pages pages" auto
+      "who out" auto
+      "account account" auto / minmax(0, 1fr) auto;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    max-height: calc(100dvh - 72px);
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-top: 3px solid var(--accent);
+    background: var(--surface);
+  }
+  .u-mobile[data-state="open"] {
+    animation: u-mobile-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .u-mobile[data-state="closed"] {
+    animation: u-mobile-out 0.2s ease-in forwards;
+  }
+  @keyframes u-mobile-in {
+    from {
+      transform: var(--away);
+    }
+  }
+  @keyframes u-mobile-out {
+    to {
+      transform: var(--away);
+    }
+  }
+  .u-mobile__grip {
+    grid-area: grip;
+    display: block;
+    width: 100%;
+    height: 28px;
+    touch-action: none;
+  }
+  .u-mobile__grip::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: auto;
+    border-radius: 2px;
+    background: var(--line-strong);
+  }
+  .u-mobile__grip > svg {
+    display: none;
+  }
+  .u-mobile__who {
+    grid-area: who;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px 0 8px 16px;
+  }
+  /* the logo, for the drawer only */
+  .u-mobile__who--guest {
+    display: none;
+  }
+  .u-mobile__in {
+    grid-area: account;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px 12px 0;
+  }
+  /* Three across. Eight pages end in a row of two halves, and that is where
+     the longest title ("How it works") stands, so it has room at any width. */
+  .u-mobile__tiles {
+    grid-area: pages;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 12px 6px;
+  }
+  .u-mobile__tiles[data-count="8"] > a:nth-last-child(-n + 2),
+  .u-mobile__tiles[data-count="4"] > a {
+    grid-column: span 3;
+  }
+  .u-mobile__tiles > a {
+    grid-column: span 2;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 74px;
+    background: var(--surface-sunk);
+    clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
+    font: 700 17px/1 var(--font-display);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .u-mobile__tiles > a > svg {
+    width: 22px;
+    height: 22px;
+    color: var(--ink-muted);
+  }
+  .u-mobile__tiles > a:hover,
+  .u-mobile__chips > .u-mobile__item:hover {
+    background: var(--line);
+  }
+  .u-mobile__tiles > a[aria-current] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .u-mobile__tiles > a[aria-current] > svg {
+    color: inherit;
+  }
+  .u-mobile__tiles .u-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .u-mobile__tiles [aria-current] .u-count {
+    background: var(--on-accent);
+    color: var(--accent);
+  }
+  .u-mobile__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font: 500 14px/20px var(--font-sans);
+    white-space: nowrap;
+  }
+  .u-mobile__item > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-faint);
+  }
+  .u-mobile__item[aria-current],
+  .u-mobile__item[aria-current] > svg {
+    color: var(--accent);
+  }
+  .u-mobile__item:disabled {
+    opacity: 0.45;
+  }
+  .u-mobile__out,
+  .u-mobile__out > svg {
+    color: var(--failed);
+  }
+  .u-mobile__out:hover {
+    background: var(--failed-soft);
+  }
+  .u-mobile__out {
+    grid-area: out;
+    align-self: center;
+    margin-right: 4px;
+  }
+  .u-mobile__chips {
+    grid-area: account;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 12px;
+  }
+  .u-mobile__chips > .u-mobile__item {
+    flex: 1 0 auto;
+    background: var(--surface-sunk);
+  }
+  /* the tile's cut corner would clip an outer ring */
+  .u-mobile a:focus-visible,
+  .u-mobile button:focus-visible {
+    outline-offset: -2px;
+  }
+  .u-mobile__tiles > a[aria-current]:focus-visible {
+    outline-color: var(--on-accent);
+  }
+
+  /* The drawer: who you are on top, the pages as headlines that share the
+     height, the account at the foot. */
+  @media (min-width: 768px), (min-width: 560px) and (max-height: 480px) {
+    .u-mobile {
+      --away: translateX(100%);
+      inset: 0 0 0 auto;
+      width: 440px;
+      max-height: none;
+      padding: 0 0 20px;
+      grid-template:
+        "who grip" auto
+        "pages pages" 1fr
+        "account account" auto
+        "out out" auto / minmax(0, 1fr) auto;
+      border-top: 0;
+      border-left: 3px solid var(--accent);
+      background: var(--ground);
+    }
+    .u-mobile__who {
+      display: flex;
+      gap: 14px;
+      min-height: 96px;
+      padding: 0 0 0 28px;
+    }
+    /* the avatar takes its size from an inline style */
+    .u-mobile__who > :first-child:not(.u-brand) {
+      width: 48px !important;
+      height: 48px !important;
+    }
+    .u-mobile__who .u-acct-name {
+      font: 800 30px/32px var(--font-display);
+      text-transform: uppercase;
+    }
+    .u-mobile__grip {
+      display: grid;
+      place-items: center;
+      align-self: center;
+      width: 44px;
+      height: 44px;
+      margin: 0 28px 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .u-mobile__grip:hover {
+      border-color: var(--ink);
+    }
+    .u-mobile__grip::before {
+      display: none;
+    }
+    .u-mobile__grip > svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+    .u-mobile__tiles,
+    .u-mobile__tiles[data-count] {
+      grid-template-columns: minmax(0, 1fr);
+      /* eight rows share what the head and the account leave of the height */
+      grid-auto-rows: clamp(46px, (100dvh - 290px) / 8, 68px);
+      gap: 0;
+      padding: 8px 16px 16px;
+    }
+    .u-mobile__tiles > a,
+    .u-mobile__tiles[data-count] > a:nth-child(n) {
+      grid-column: auto;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 16px;
+      min-height: 0;
+      padding: 0 12px;
+      background: none;
+      clip-path: none;
+      color: var(--ink);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0;
+      animation: u-row-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-delay: calc(80ms + var(--i, 0) * 28ms);
+    }
+    .u-mobile__tiles > a > svg {
+      width: 42px;
+      height: 42px;
+      padding: 11px;
+      background: var(--surface-sunk);
+      clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+      transition:
+        background-color 0.15s,
+        color 0.15s;
+    }
+    .u-mobile__tiles > a:hover,
+    .u-mobile__tiles[data-count] > a[aria-current] {
+      color: var(--accent);
+    }
+    .u-mobile__tiles > a:hover > svg {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .u-mobile__tiles > a[aria-current] > svg {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .u-mobile__tiles .u-count,
+    .u-mobile__tiles [aria-current] .u-count {
+      position: static;
+      margin-left: auto;
+    }
+    .u-mobile__tiles [aria-current] .u-count {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .u-mobile__tiles > a[aria-current]:focus-visible {
+      outline-color: var(--focus);
+    }
+    .u-mobile__chips,
+    .u-mobile__in {
+      padding: 0 28px;
+    }
+    .u-mobile__out {
+      justify-self: stretch;
+      margin: 6px 28px 0;
+      background: var(--surface-sunk);
+    }
+    .u-mobile__out:hover {
+      background: var(--failed-soft);
+    }
+  }
+  /* A phone held sideways: low and wide, so the pages stand in two columns and
+     the account in one row, with Sign out beside the name. */
+  @media (min-width: 560px) and (max-height: 480px) {
+    .u-mobile {
+      width: min(620px, 88vw);
+      padding-bottom: 12px;
+      grid-template:
+        "who out grip" auto
+        "pages pages pages" 1fr
+        "account account account" auto / minmax(0, 1fr) auto auto;
+    }
+    .u-mobile__who {
+      min-height: 64px;
+      padding-left: 20px;
+    }
+    .u-mobile__who > :first-child:not(.u-brand) {
+      width: 40px !important;
+      height: 40px !important;
+    }
+    .u-mobile__who .u-acct-name {
+      font-size: 24px;
+      line-height: 26px;
+    }
+    .u-mobile__out {
+      align-self: center;
+      margin: 0;
+    }
+    .u-mobile__grip {
+      margin: 0 20px 0 8px;
+    }
+    .u-mobile__tiles,
+    .u-mobile__tiles[data-count] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: clamp(44px, (100dvh - 140px) / 4, 60px);
+      column-gap: 8px;
+      padding: 0 8px 8px;
+    }
+    .u-mobile__tiles > a,
+    .u-mobile__tiles[data-count] > a:nth-child(n) {
+      gap: 12px;
+      font-size: 24px;
+    }
+    .u-mobile__tiles > a > svg {
+      width: 36px;
+      height: 36px;
+      padding: 9px;
+    }
+    .u-mobile__chips,
+    .u-mobile__in {
+      padding: 0 20px;
+    }
+    .u-mobile__chips > .u-mobile__item {
+      padding: 0 8px;
+      font-size: 13px;
+    }
+  }
+  @keyframes u-row-in {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .u-mobile__tiles[data-count] > a:nth-child(n) {
+      animation: none;
+    }
+  }
+
   /* Daily streak: the flame in the bar and the menu that hangs from it, joined
      to its trigger the way the account menu is. */
   .u-streak {
@@ -1683,16 +2063,25 @@
       display: none;
     }
   }
+  /* A count beside a page or a heading: a small volt tile with one corner cut,
+     the number in the headline type. The quiet one only informs; the full one
+     waits for an answer. */
   .u-count {
     display: inline-grid;
     place-items: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 8px;
     background: var(--accent);
     color: var(--on-accent);
-    font: 600 11px/1 var(--font-mono);
+    clip-path: polygon(7px 0, 100% 0, 100% 100%, 0 100%, 0 7px);
+    font: 800 18px/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .u-count--quiet {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
   }
   .u-avatar {
     display: inline-grid;
