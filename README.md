@@ -289,7 +289,7 @@ cd frontend && npm ci && npm run dev
 | Variable | Scope | Description |
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | Client (build-time / dev) | Direct API origin for local dev (e.g. `http://localhost:5000`). Leave empty `""` in production so the browser calls `/api/*` on its own origin. |
-| `API_INTERNAL_URL` | Server (build-time) | Private backend origin for Next.js `/api/*` rewrites in production (e.g. `http://api.process.upsolve-it.internal:3000`). Leave unset locally. |
+| `API_INTERNAL_URL` | Server (build-time) | Private backend origin for Next.js `/api/*` rewrites in production (e.g. `http://api:3000`). Leave unset locally. |
 
 </details>
 

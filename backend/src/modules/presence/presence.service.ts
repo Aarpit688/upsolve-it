@@ -34,8 +34,8 @@ type Live = WebSocket & { alive?: boolean };
  * that ever matters.
  *
  * ponytail: the list lives in this process's memory, which is right while one
- * API machine runs (the second on Fly is a stopped standby). Running two at
- * once needs a relay between them: MongoDB change streams or Redis.
+ * API process runs. Running two at once needs a relay between them: MongoDB
+ * change streams or Redis.
  */
 @Injectable()
 export class PresenceService

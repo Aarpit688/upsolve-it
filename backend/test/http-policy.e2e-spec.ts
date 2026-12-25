@@ -34,9 +34,9 @@ describe('shared production HTTP policy', () => {
     await app.close();
   });
   it.each([
-    'https://upsolve-it-review-attacker.vercel.app',
+    'https://upsolve-iit.vercel.app',
     'https://evil.hnuicpc.tech',
-    'https://upsolve-it-backend-attacker.fly.dev',
+    'https://upsolve-it-backend.fly.dev',
     'http://localhost:3000',
     'null',
   ])('blocks credentialed requests from %s', async (origin) => {

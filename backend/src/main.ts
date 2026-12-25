@@ -70,8 +70,8 @@ async function bootstrap() {
     swaggerOptions: { persistAuthorization: true },
   });
 
-  // Bind every interface, IPv6 included: Fly's private network, which the
-  // web process uses to reach this API, is IPv6-only.
+  // Bind every interface, IPv4 and IPv6: the web process reaches this API
+  // over a private network.
   await app.listen(port, '::');
   logger.log(`Application is running on port ${port}`);
 }

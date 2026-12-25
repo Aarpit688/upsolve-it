@@ -230,13 +230,12 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     title: "Services we rely on",
     body: (
       <>
-        <p>These services handle data for us, and only to run the site:</p>
+        <p>
+          The site and the API run on a server we manage ourselves. These
+          services handle data for us, and only to run the site:
+        </p>
         <List
           items={[
-            <>
-              <B>Fly.io</B> runs the site and the API. The main region is Paris,
-              France.
-            </>,
             <>
               <B>MongoDB</B> is the database that holds what is listed above.
             </>,
