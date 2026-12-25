@@ -175,12 +175,12 @@ export function AdminDashboardView({
   ];
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       {/* 1. The pulse: who is here and practising */}
       <PulseCards stats={stats} loading={statsLoading} />
 
       {/* 2. Activity over the range beside the people driving it */}
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <Section
           className="lg:col-span-8"
           title={`Activity, last ${range}`}
@@ -232,7 +232,7 @@ export function AdminDashboardView({
           aside={<span className="t-sm t-muted">Last 30 days</span>}
         >
           {stats.topUsers.length ? (
-            <ol className="grid">
+            <ol className="grid grid-cols-1">
               {stats.topUsers.map((u, i) => {
                 const name = u.codeforcesHandle || u.username || "Unknown";
                 return (
@@ -268,7 +268,7 @@ export function AdminDashboardView({
       </div>
 
       {/* 3. Who the users are */}
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <Section
           className="lg:col-span-6"
           title="Rating distribution"
